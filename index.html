@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <!-- Só as letras da tag da Neon Scripts no rodapé -->
   <link href="https://fonts.googleapis.com/css2?family=Bungee+Inline&family=Space+Mono&text=NEOSCRIPTF%20&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 
@@ -159,8 +159,12 @@
               <label class="field field--full">Bairro
                 <input type="text" id="bairro" name="bairro" autocomplete="address-level3" required>
               </label>
-              <label class="field field--full">Seu nome
+              <label class="field field--full">Nome completo
                 <input type="text" id="nome" name="nome" autocomplete="name" required>
+              </label>
+              <label class="field field--full">CPF
+                <input type="text" id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" aria-describedby="cpf-nota" required>
+                <span class="form__note" id="cpf-nota">A transportadora pede o CPF para fazer a entrega.</span>
               </label>
               <label class="field">E-mail
                 <input type="email" id="email" name="email" autocomplete="email" required>
@@ -310,7 +314,7 @@
     </div>
   </footer>
 
-  <script src="js/config.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/config.js?v=2" defer></script>
+  <script src="js/main.js?v=2" defer></script>
 </body>
 </html>

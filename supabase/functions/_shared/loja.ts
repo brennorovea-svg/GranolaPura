@@ -61,6 +61,17 @@ export const brl = (centavos: number) =>
 
 export const soDigitos = (valor: unknown) => String(valor ?? '').replace(/\D/g, '');
 
+// Confere os dois dígitos verificadores do CPF. O site repete esta conta em js/config.js.
+export function cpfValido(cpf: string) {
+  if (!/^\d{11}$/.test(cpf) || /^(\d)\1+$/.test(cpf)) return false;
+  const digito = (n: number) => {
+    let soma = 0;
+    for (let i = 0; i < n; i++) soma += Number(cpf[i]) * (n + 1 - i);
+    return ((soma * 10) % 11) % 10;
+  };
+  return digito(9) === Number(cpf[9]) && digito(10) === Number(cpf[10]);
+}
+
 // Código curto e difícil de adivinhar para o link de acompanhamento.
 export function novoCodigo(tamanho = 10) {
   const alfabeto = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';

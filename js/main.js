@@ -135,11 +135,19 @@ $('telefone').addEventListener('input', (e) => {
     : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
 });
 
-const forma = () => form.elements.forma.value;
+// O ?. cobre quem abriu a página antiga, sem estes campos, com este arquivo novo.
+const forma = () => form.elements.forma?.value;
 function rotuloPagar() {
   pagarEl.textContent = forma() === 'pix' ? 'Pagar com Pix' : 'Ir para o pagamento';
 }
-form.elements.forma.forEach((r) => r.addEventListener('change', rotuloPagar));
+form.elements.forma?.forEach((r) => r.addEventListener('change', rotuloPagar));
+
+const cpfEl = $('cpf');
+cpfEl?.addEventListener('input', () => {
+  const d = cpfEl.value.replace(/\D/g, '').slice(0, 11);
+  cpfEl.value = d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3})(\d)/, '$1.$2').replace(/(\.\d{3})(\d{1,2})$/, '$1-$2');
+  cpfEl.setCustomValidity(window.LOJA.cpfValido(d) ? '' : 'Confira o CPF.');
+});
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -147,9 +155,9 @@ form.addEventListener('submit', async (e) => {
   if (!state.frete || !state.opcao) { calcularFrete(); return; }
   if (!form.reportValidity()) return;
 
-  const campos = ['logradouro', 'numero', 'complemento', 'bairro', 'nome', 'email', 'telefone', 'observacoes'];
+  const campos = ['logradouro', 'numero', 'complemento', 'bairro', 'nome', 'cpf', 'email', 'telefone', 'observacoes'];
   const corpo = { quantidade: state.qtd, cep: state.frete.endereco.cep, servico: state.opcao.id, forma: forma() };
-  campos.forEach((c) => { corpo[c] = $(c).value.trim(); });
+  campos.forEach((c) => { corpo[c] = $(c)?.value.trim(); });
 
   pagarEl.disabled = true;
   pagarEl.textContent = corpo.forma === 'pix' ? 'Gerando o Pix…' : 'Abrindo o pagamento…';

@@ -5,7 +5,7 @@
 import { db } from '../_shared/db.ts';
 import { buscarEndereco } from '../_shared/frete.ts';
 import { cors, erro, json } from '../_shared/http.ts';
-import { brindes, novoCodigo, PRECO_CENTAVOS, PRODUTO, QTD_MAX, SITE_URL, soDigitos } from '../_shared/loja.ts';
+import { brindes, cpfValido, novoCodigo, PRECO_CENTAVOS, PRODUTO, QTD_MAX, SITE_URL, soDigitos } from '../_shared/loja.ts';
 import { cotar, textoOpcao, textoPrazo } from '../_shared/melhorenvio.ts';
 
 const MP_ACCESS_TOKEN = Deno.env.get('MP_ACCESS_TOKEN');
@@ -32,10 +32,13 @@ Deno.serve(async (req) => {
   const nome = texto(b.nome);
   const email = texto(b.email).toLowerCase();
   const telefone = soDigitos(b.telefone);
+  const cpf = soDigitos(b.cpf);
   const numero = texto(b.numero, 20);
   if (nome.length < 2) return erro('Informe o seu nome.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro('Confira o e-mail.');
   if (telefone.length < 10 || telefone.length > 11) return erro('Informe o celular com DDD.');
+  // A transportadora exige o CPF. Página antiga em cache não manda nem a forma nem o CPF.
+  if ((b.forma || cpf) && !cpfValido(cpf)) return erro('Confira o CPF.');
   if (!numero) return erro('Informe o número do endereço.');
 
   const endereco = await buscarEndereco(b.cep);
@@ -68,6 +71,7 @@ Deno.serve(async (req) => {
     nome,
     email,
     telefone,
+    cpf: cpf || null,
     cep: endereco.cep,
     logradouro,
     numero,
