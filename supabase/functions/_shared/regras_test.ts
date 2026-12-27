@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { agenda, brindes, caixasPara } from './loja.ts';
+import { agenda, brindes, caixasPara, cpfValido } from './loja.ts';
 import { escolherOpcoes } from './melhorenvio.ts';
 import { assinaturaValida } from './mercadopago.ts';
 
@@ -72,4 +72,11 @@ Deno.test('Assinatura do Mercado Pago', async () => {
   assertEquals(await assinaturaValida(req(v1), '123456', 'segredo'), true);
   assertEquals(await assinaturaValida(req(v1), '999', 'segredo'), false);
   assertEquals(await assinaturaValida(req('00'), '123456', 'segredo'), false);
+});
+
+Deno.test('CPF: confere os dígitos verificadores', () => {
+  assertEquals(cpfValido('52998224725'), true); // número fictício usado em exemplos
+  assertEquals(cpfValido('52998224724'), false);
+  assertEquals(cpfValido('11111111111'), false);
+  assertEquals(cpfValido('5299822472'), false);
 });

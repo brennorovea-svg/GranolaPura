@@ -669,6 +669,52 @@ a:hover { color: var(--cranberry); }
 .cartao[hidden], .pagina section[hidden] { display: none; }
 .cartao .display { font-size: clamp(40px, 7vw, 72px); }
 
+/* Selo do pagamento (pedido.html) */
+.selo-pago { position: relative; width: 120px; height: 120px; }
+.selo-pago[hidden] { display: none; }
+.selo-pago svg { display: block; overflow: visible; }
+.selo-pago circle, .selo-pago path { fill: none; stroke-width: 5; transform-box: fill-box; transform-origin: center; }
+.selo-pago__trilho { stroke: var(--kraft-light); }
+.selo-pago__anel { stroke: var(--ink); stroke-linecap: round; stroke-dasharray: 1; rotate: -90deg; }
+.selo-pago .selo-pago__fundo { fill: var(--cranberry); }
+.selo-pago .selo-pago__check { stroke: var(--cream); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.selo-pago.is-esperando .selo-pago__fundo { fill: var(--honey); animation: selo-respira 1.8s ease-in-out infinite; }
+.selo-pago.is-esperando .selo-pago__check { opacity: 0; }
+.selo-pago.is-esperando .selo-pago__anel { stroke-dasharray: .25 .75; animation: selo-gira 1.4s linear infinite; }
+.is-comemorando .selo-pago__anel { animation: selo-traco .5s cubic-bezier(.65, 0, .35, 1) both; }
+.is-comemorando .selo-pago__fundo { animation: selo-carimbo .5s .3s cubic-bezier(.2, 1.5, .4, 1) both; }
+.is-comemorando .selo-pago__check { animation: selo-traco .35s .65s cubic-bezier(.2, .7, .2, 1) both; }
+.is-comemorando .display, .is-comemorando .pagina__texto { animation: selo-sobe .5s .75s cubic-bezier(.2, .7, .2, 1) both; }
+.is-comemorando .pagina__texto { animation-delay: .85s; }
+.selo-pago i { position: absolute; left: 54px; top: 56px; width: 13px; height: 8px; border-radius: 50%; opacity: 0; pointer-events: none; animation: selo-floco .95s .6s cubic-bezier(.15, .7, .3, 1) both; }
+@keyframes selo-gira { to { transform: rotate(360deg); } }
+@keyframes selo-respira { 50% { transform: scale(.9); } }
+@keyframes selo-traco { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes selo-carimbo { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes selo-sobe { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes selo-floco {
+  0% { opacity: 1; transform: translate(0, 0) scale(.4); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 18px)) rotate(var(--giro)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selo-pago *, .is-comemorando .display, .is-comemorando .pagina__texto { animation: none !important; }
+  .selo-pago i { display: none; }
+}
+
+/* QR Code do Pix (pedido.html) */
+.pix { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center; }
+.pix[hidden], .pix img[hidden] { display: none; }
+.pix img { box-sizing: border-box; width: 240px; height: 240px; padding: 10px; background: var(--white); border: 2px solid var(--ink); border-radius: 16px; }
+.pix__copia { display: grid; gap: 12px; min-width: 0; }
+.pix__copia input { box-sizing: border-box; width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ink); background: var(--white); border: 1.5px solid var(--ink); border-radius: 12px; text-overflow: ellipsis; }
+.pix__copia button { border: none; font-family: inherit; cursor: pointer; }
+@media (max-width: 620px) {
+  .pix { grid-template-columns: 1fr; justify-items: center; }
+  .pix__copia { width: 100%; }
+}
+
+.linha[hidden] { display: none; }
 .linha { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .linha li { display: flex; align-items: center; gap: 12px; color: var(--muted); }
 .linha li::before {

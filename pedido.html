@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body class="pagina">
   <header class="header">
@@ -20,16 +20,33 @@
 
   <main class="wrap pagina__main">
     <section class="cartao" id="pedido" aria-live="polite">
+      <div class="selo-pago" id="selo" aria-hidden="true" hidden>
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle class="selo-pago__trilho" cx="60" cy="60" r="52"/>
+          <circle class="selo-pago__anel" cx="60" cy="60" r="52" pathLength="1"/>
+          <circle class="selo-pago__fundo" cx="60" cy="60" r="44"/>
+          <path class="selo-pago__check" d="M40 62l14 14 27-31" pathLength="1"/>
+        </svg>
+      </div>
       <p class="serif pagina__kicker">acompanhe o seu pedido</p>
       <h1 class="display" id="titulo">CARREGANDO…</h1>
       <p class="pagina__texto" id="mensagem"></p>
+      <div class="pix" id="pix" hidden>
+        <img id="pix-imagem" alt="QR Code do Pix" width="240" height="240">
+        <div class="pix__copia">
+          <p class="form__note">No celular, copie o código e cole no app do seu banco, em Pix copia e cola.</p>
+          <input type="text" id="pix-codigo" readonly aria-label="Código Pix copia e cola">
+          <button type="button" class="btn btn--dark btn--lg" id="pix-copiar">Copiar código Pix</button>
+          <p class="form__note" id="pix-validade"></p>
+        </div>
+      </div>
       <ol class="linha" id="linha" hidden></ol>
       <dl class="resumo" id="resumo" hidden></dl>
       <p class="form__note" id="rodape"></p>
     </section>
   </main>
 
-  <script src="js/config.js"></script>
-  <script src="js/pedido.js" defer></script>
+  <script src="js/config.js?v=2"></script>
+  <script src="js/pedido.js?v=2" defer></script>
 </body>
 </html>

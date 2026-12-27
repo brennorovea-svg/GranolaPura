@@ -1,13 +1,17 @@
-// Grava o pedido e cria a ordem no Mercado Pago (Checkout Pro, API de Orders).
+// Grava o pedido e cria a ordem no Mercado Pago (API de Orders). No Pix, o QR Code
+// aparece na página do pedido; no cartão, o cliente vai para o Checkout Pro.
 // Preço e frete são sempre recalculados aqui: o navegador só manda a quantidade,
 // o CEP e o serviço de entrega escolhido.
 import { db } from '../_shared/db.ts';
 import { buscarEndereco } from '../_shared/frete.ts';
 import { cors, erro, json } from '../_shared/http.ts';
-import { brindes, novoCodigo, PRECO_CENTAVOS, PRODUTO, QTD_MAX, SITE_URL, soDigitos } from '../_shared/loja.ts';
+import { brindes, cpfValido, novoCodigo, PRECO_CENTAVOS, PRODUTO, QTD_MAX, SITE_URL, soDigitos } from '../_shared/loja.ts';
 import { cotar, textoOpcao, textoPrazo } from '../_shared/melhorenvio.ts';
 
 const MP_ACCESS_TOKEN = Deno.env.get('MP_ACCESS_TOKEN');
+
+// O Pix aceita validade de 30 minutos a 30 dias.
+const PIX_HORAS = 24;
 
 const texto = (v: unknown, max = 120) => String(v ?? '').trim().slice(0, max);
 
@@ -24,6 +28,7 @@ Deno.serve(async (req) => {
     return erro('Pedido inválido.');
   }
 
+  const pix = b.forma === 'pix'; // sem a forma, vale o caminho do Checkout Pro
   const quantidade = Number(b.quantidade);
   if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > QTD_MAX) {
     return erro(`Escolha de 1 a ${QTD_MAX} pacotes.`);
@@ -32,10 +37,13 @@ Deno.serve(async (req) => {
   const nome = texto(b.nome);
   const email = texto(b.email).toLowerCase();
   const telefone = soDigitos(b.telefone);
+  const cpf = soDigitos(b.cpf);
   const numero = texto(b.numero, 20);
   if (nome.length < 2) return erro('Informe o seu nome.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro('Confira o e-mail.');
   if (telefone.length < 10 || telefone.length > 11) return erro('Informe o celular com DDD.');
+  // A transportadora exige o CPF. Página antiga em cache não manda nem a forma nem o CPF.
+  if ((b.forma || cpf) && !cpfValido(cpf)) return erro('Confira o CPF.');
   if (!numero) return erro('Informe o número do endereço.');
 
   const endereco = await buscarEndereco(b.cep);
@@ -68,6 +76,7 @@ Deno.serve(async (req) => {
     nome,
     email,
     telefone,
+    cpf: cpf || null,
     cep: endereco.cep,
     logradouro,
     numero,
@@ -100,7 +109,20 @@ Deno.serve(async (req) => {
       'Content-Type': 'application/json',
       'X-Idempotency-Key': salvo.id,
     },
-    body: JSON.stringify({
+    body: JSON.stringify(pix ? {
+      type: 'online',
+      processing_mode: 'automatic',
+      external_reference: salvo.id,
+      total_amount: reais(pedido.total_centavos),
+      payer: { email },
+      transactions: {
+        payments: [{
+          amount: reais(pedido.total_centavos),
+          payment_method: { id: 'pix', type: 'bank_transfer' },
+          expiration_time: `PT${PIX_HORAS}H`,
+        }],
+      },
+    } : {
       type: 'online',
       processing_mode: 'manual',
       external_reference: salvo.id,
@@ -115,15 +137,31 @@ Deno.serve(async (req) => {
     }),
   });
 
-  if (!r.ok) {
-    console.error('Mercado Pago recusou a ordem', r.status, await r.text());
+  const ordem = await r.json().catch(() => null);
+  const codigoPix = ordem?.transactions?.payments?.[0]?.payment_method;
+  if (!r.ok || (pix && !codigoPix?.qr_code)) {
+    console.error('Mercado Pago recusou a ordem', r.status, JSON.stringify(ordem));
     await db.from('pedidos').update({ status: 'cancelado' }).eq('id', salvo.id);
     await db.from('eventos_pedido').insert({ pedido_id: salvo.id, status: 'cancelado', detalhe: 'falha ao criar pagamento' });
-    return erro('O pagamento está indisponível agora. Tente de novo em instantes.', 502);
+    return erro(pix
+      ? 'O Pix está indisponível agora. Tente de novo ou escolha cartão.'
+      : 'O pagamento está indisponível agora. Tente de novo em instantes.', 502);
   }
 
-  const ordem = await r.json();
-  await db.from('pedidos').update({ mp_ordem_id: ordem.id }).eq('id', salvo.id);
+  if (pix) {
+    const { error: semPix } = await db.from('pedidos').update({
+      mp_ordem_id: ordem.id,
+      pix_codigo: codigoPix.qr_code,
+      pix_imagem: codigoPix.qr_code_base64 ?? null,
+      pix_expira_em: new Date(Date.now() + PIX_HORAS * 3600000).toISOString(),
+    }).eq('id', salvo.id);
+    if (semPix) {
+      console.error(semPix);
+      return erro('Não conseguimos mostrar o Pix. Tente de novo ou escolha cartão.', 500);
+    }
+    return json({ codigo: salvo.codigo });
+  }
 
+  await db.from('pedidos').update({ mp_ordem_id: ordem.id }).eq('id', salvo.id);
   return json({ codigo: salvo.codigo, pagamento_url: ordem.checkout_url });
 });

@@ -16,7 +16,7 @@ Site da Granola Pura, granola artesanal de São Paulo. Site estático no GitHub 
 ## Como funciona a venda
 
 1. `cotar-frete`: recebe o CEP, busca o endereço no ViaCEP e devolve as opções de entrega com preço e prazo do Melhor Envio.
-2. `criar-pedido`: recalcula preço e frete no servidor, grava o pedido e cria a ordem de pagamento no Mercado Pago (Checkout Pro, API de Orders). O site manda o cliente para o link de pagamento.
+2. `criar-pedido`: recalcula preço e frete no servidor, grava o pedido e cria a ordem de pagamento no Mercado Pago (API de Orders). No Pix, o QR Code aparece em `pedido.html`; no cartão, o site manda o cliente para o Checkout Pro.
 3. `webhook-mercadopago`: recebe o aviso do Mercado Pago, valida a assinatura, confere a ordem na API e marca o pedido como pago. Manda o e-mail de confirmação para o cliente e o aviso para a loja.
 4. `status-pedido`: alimenta a página de acompanhamento, sem expor e-mail, telefone ou endereço.
 5. `atualizar-status`: usada pelo painel; só aceita quem está na tabela `admins`, e avisa o cliente por e-mail.
