@@ -2,7 +2,7 @@
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-#pedidos { display: flex; flex-direction: column; gap: 18px; }
+#pedidos:not([hidden]) { display: flex; flex-direction: column; gap: 18px; }
 .painel__atualizado { margin: 0; font-size: 14px; color: var(--muted); }
 .painel__link {
   padding: 8px 4px; border: none; background: none; font: inherit; font-weight: 700;
