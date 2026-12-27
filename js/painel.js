@@ -75,17 +75,23 @@ const cepBonito = (c) => String(c).replace(/^(\d{5})(\d{3})$/, '$1-$2');
 const cpfBonito = (c) => String(c ?? '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
 const enderecoTexto = (p) => `${p.logradouro}, ${p.numero}${p.complemento ? ` - ${p.complemento}` : ''} - ${p.bairro} - ${p.cidade}/${p.uf}`;
 
+// Só o que o painel usa (a tabela tem colunas pesadas, como a imagem do Pix).
+const COLUNAS = 'codigo, status, criado_em, pago_em, quantidade, total_centavos, frete_centavos, regiao, nome, email, telefone, cep, logradouro, numero, complemento, bairro, cidade, uf, observacoes';
+
 let todos = [];
 let filtro = 'pago';
 
 async function carregar() {
   $('painel-erro').textContent = '';
-  const { data, error } = await sb
+  const buscar = (colunas) => sb
     .from('pedidos')
-    .select('*')
+    .select(colunas)
     .in('status', ['pago', 'saiu_para_entrega', 'entregue', 'cancelado'])
     .order('pago_em', { ascending: true, nullsFirst: false })
     .limit(500);
+  let { data, error } = await buscar(`${COLUNAS}, cpf`);
+  // Enquanto a coluna cpf não existir no banco, carrega sem ela.
+  if (error) ({ data, error } = await buscar(COLUNAS));
   if (error) {
     $('painel-erro').textContent = 'Não foi possível carregar os pedidos. Confira a internet e toque em "Atualizar agora".';
     return;
