@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
 
   const { data: p } = await db
     .from('pedidos')
-    .select('id, codigo, status, criado_em, pago_em, quantidade, preco_centavos, frete_centavos, total_centavos, regiao, prazo, nome, bairro')
+    .select('id, codigo, status, criado_em, pago_em, quantidade, preco_centavos, frete_centavos, total_centavos, regiao, prazo, nome, bairro, pix_codigo, pix_imagem, pix_expira_em')
     .eq('codigo', codigo)
     .maybeSingle();
   if (!p) return erro('Pedido não encontrado.', 404);
@@ -22,6 +22,10 @@ Deno.serve(async (req) => {
     .eq('pedido_id', p.id)
     .order('criado_em');
 
-  const { id: _id, nome, pago_em, ...publico } = p;
-  return json({ ...publico, ...(pago_em ? agenda(new Date(pago_em)) : {}), primeiro_nome: String(nome).split(' ')[0], eventos: eventos ?? [] });
+  const { id: _id, nome, pago_em, pix_codigo, pix_imagem, pix_expira_em, ...publico } = p;
+  // O QR Code só interessa enquanto o pagamento não entrou.
+  const pix = p.status === 'aguardando_pagamento' && pix_codigo
+    ? { pix: { codigo: pix_codigo, imagem: pix_imagem, expira_em: pix_expira_em } }
+    : {};
+  return json({ ...publico, ...pix, ...(pago_em ? agenda(new Date(pago_em)) : {}), primeiro_nome: String(nome).split(' ')[0], eventos: eventos ?? [] });
 });

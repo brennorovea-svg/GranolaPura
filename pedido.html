@@ -31,6 +31,15 @@
       <p class="serif pagina__kicker">acompanhe o seu pedido</p>
       <h1 class="display" id="titulo">CARREGANDO…</h1>
       <p class="pagina__texto" id="mensagem"></p>
+      <div class="pix" id="pix" hidden>
+        <img id="pix-imagem" alt="QR Code do Pix" width="240" height="240">
+        <div class="pix__copia">
+          <p class="form__note">No celular, copie o código e cole no app do seu banco, em Pix copia e cola.</p>
+          <input type="text" id="pix-codigo" readonly aria-label="Código Pix copia e cola">
+          <button type="button" class="btn btn--dark btn--lg" id="pix-copiar">Copiar código Pix</button>
+          <p class="form__note" id="pix-validade"></p>
+        </div>
+      </div>
       <ol class="linha" id="linha" hidden></ol>
       <dl class="resumo" id="resumo" hidden></dl>
       <p class="form__note" id="rodape"></p>

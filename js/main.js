@@ -135,6 +135,12 @@ $('telefone').addEventListener('input', (e) => {
     : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
 });
 
+const forma = () => form.elements.forma.value;
+function rotuloPagar() {
+  pagarEl.textContent = forma() === 'pix' ? 'Pagar com Pix' : 'Ir para o pagamento';
+}
+form.elements.forma.forEach((r) => r.addEventListener('change', rotuloPagar));
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   erroEl.textContent = '';
@@ -142,29 +148,30 @@ form.addEventListener('submit', async (e) => {
   if (!form.reportValidity()) return;
 
   const campos = ['logradouro', 'numero', 'complemento', 'bairro', 'nome', 'email', 'telefone', 'observacoes'];
-  const corpo = { quantidade: state.qtd, cep: state.frete.endereco.cep, servico: state.opcao.id };
+  const corpo = { quantidade: state.qtd, cep: state.frete.endereco.cep, servico: state.opcao.id, forma: forma() };
   campos.forEach((c) => { corpo[c] = $(c).value.trim(); });
 
   pagarEl.disabled = true;
-  pagarEl.textContent = 'Abrindo o pagamento…';
+  pagarEl.textContent = corpo.forma === 'pix' ? 'Gerando o Pix…' : 'Abrindo o pagamento…';
   try {
-    const { pagamento_url } = await chamar('criar-pedido', {
+    const { codigo, pagamento_url } = await chamar('criar-pedido', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(corpo),
     });
-    window.location.href = pagamento_url;
+    // No Pix não há link: o QR Code aparece na página do pedido.
+    window.location.href = pagamento_url || `pedido.html?c=${codigo}`;
   } catch (err) {
     erroEl.textContent = err.message;
     pagarEl.disabled = false;
-    pagarEl.textContent = 'Ir para o pagamento';
+    rotuloPagar();
   }
 });
 
-// Voltar do Mercado Pago pelo botão do navegador reabre a página como estava.
+// Voltar do pagamento pelo botão do navegador reabre a página como estava.
 window.addEventListener('pageshow', () => {
   pagarEl.disabled = false;
-  pagarEl.textContent = 'Ir para o pagamento';
+  rotuloPagar();
 });
 
 atualizar();

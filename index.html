@@ -172,14 +172,29 @@
                 <input type="text" id="observacoes" name="observacoes" maxlength="300" placeholder="Portaria, melhor horário…">
               </label>
 
+              <div class="field field--full"><span id="forma-rotulo">Forma de pagamento</span>
+                <div class="opcoes-frete" role="radiogroup" aria-labelledby="forma-rotulo">
+                  <label class="opcao-frete">
+                    <input type="radio" name="forma" value="pix" checked>
+                    <span class="opcao-frete__nome">Pix</span>
+                    <span class="opcao-frete__prazo">O QR Code aparece aqui no site</span>
+                  </label>
+                  <label class="opcao-frete">
+                    <input type="radio" name="forma" value="cartao">
+                    <span class="opcao-frete__nome">Cartão</span>
+                    <span class="opcao-frete__prazo">Você paga na página do Mercado Pago</span>
+                  </label>
+                </div>
+              </div>
+
               <dl class="resumo field--full">
                 <div><dt>Produtos</dt><dd id="resumo-produtos">R$ 17,00</dd></div>
                 <div><dt>Entrega</dt><dd id="resumo-frete">–</dd></div>
                 <div class="resumo__total"><dt>Total</dt><dd id="resumo-total">–</dd></div>
               </dl>
 
-              <button type="submit" id="pagar" class="btn btn--dark btn--lg field--full">Ir para o pagamento</button>
-              <p class="field--full form__note">Pagamento seguro pelo Mercado Pago, com Pix ou cartão. A confirmação chega no seu e-mail.</p>
+              <button type="submit" id="pagar" class="btn btn--dark btn--lg field--full">Pagar com Pix</button>
+              <p class="field--full form__note">Pagamento seguro pelo Mercado Pago. A confirmação chega no seu e-mail.</p>
             </fieldset>
 
             <p class="field--full form__erro" id="form-erro" role="alert"></p>
