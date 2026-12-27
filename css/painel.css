@@ -1,0 +1,87 @@
+/* Painel da Lynda: pensado para o celular, com botões grandes e o próximo passo claro. */
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+#pedidos { display: flex; flex-direction: column; gap: 18px; }
+.painel__atualizado { margin: 0; font-size: 14px; color: var(--muted); }
+.painel__link {
+  padding: 8px 4px; border: none; background: none; font: inherit; font-weight: 700;
+  color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.painel__barra { display: flex; flex-direction: column; gap: 12px; }
+.painel__filtros button { min-height: 44px; }
+.painel__filtros span:empty { display: none; }
+.painel__busca input {
+  width: 100%; min-height: 48px; padding: 0 16px; border: 2px solid var(--ink);
+  border-radius: 999px; background: var(--white); font: inherit; font-size: 16px;
+}
+.painel__dica { margin: 0; font-size: 15px; color: var(--muted); }
+.painel__dica:empty { display: none; }
+
+.fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.fila__item { padding: 16px 18px; border: 2px solid var(--ink); border-radius: 16px; background: var(--honey); }
+.fila__item p { margin: 0; line-height: 1.4; }
+.fila__item--leve { background: var(--cream); }
+.fila__item--atrasado { background: var(--cranberry); color: var(--cream); }
+.fila__rotulo { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.fila__numero { font-family: var(--display); font-size: 40px; }
+
+.pedido { gap: 14px; }
+.pedido[data-status="entregue"], .pedido[data-status="cancelado"] { opacity: .8; }
+.pedido__topo { align-items: flex-start; }
+.pedido__nome { font-size: 22px; font-weight: 700; }
+.pedido__meta { font-size: 14px; color: var(--muted); }
+.pedido__alerta { padding: 8px 12px; border-radius: 10px; background: var(--kraft-light); font-weight: 700; }
+.pedido__alerta:empty { display: none; }
+.pedido__alerta.is-atrasado { background: var(--cranberry); color: var(--cream); }
+.pedido__bloco { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px dashed var(--muted); }
+.pedido__bloco--destaque { padding: 12px 16px; border: none; border-radius: 12px; background: var(--honey); }
+.pedido__rotulo { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.pedido__bloco--destaque .pedido__rotulo { color: var(--ink); }
+.pedido__qtd { font-family: var(--display); font-size: 32px; font-weight: 400; }
+.pedido__valor { font-size: 14px; color: var(--muted); }
+.pedido__copiar { display: flex; flex-wrap: wrap; gap: 8px; }
+.pedido[data-status="entregue"] .pedido__copiar, .pedido[data-status="entregue"] .pedido__bloco--destaque { display: none; }
+
+.chip {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+  border: 2px solid var(--ink); border-radius: 999px; background: var(--white);
+  color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.chip--zap { background: #25D366; border-color: #128C4A; }
+.chip.is-copiado { background: var(--ink); color: var(--cream); }
+
+.pedido__acoes { flex-direction: column; align-items: stretch; gap: 6px; }
+.passo { display: flex; justify-content: center; }
+.passo .btn--lg { width: 100%; border: none; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+.confirma { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 14px; background: var(--white); }
+.confirma p { margin: 0; font-weight: 700; }
+.confirma__botoes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.confirma .btn { border: none; font: inherit; font-weight: 700; cursor: pointer; }
+.confirma .btn:disabled { opacity: .6; cursor: progress; transform: none; }
+
+.aviso {
+  position: fixed; left: 50%; bottom: 24px; z-index: 50; transform: translate(-50%, 20px);
+  max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 999px;
+  background: var(--ink); color: var(--cream); font-weight: 700; opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .25s;
+}
+.aviso.is-visivel { opacity: 1; transform: translate(-50%, 0); }
+
+@media (min-width: 640px) {
+  .painel__barra { flex-direction: row; align-items: center; justify-content: space-between; }
+  .painel__busca { flex: 0 1 300px; }
+  .pedido__acoes { flex-direction: row; align-items: center; }
+  .passo .btn--lg { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .aviso { transition: none; } }
+.passo .btn--lg:hover, .confirma .btn:hover { transform: none; }
+.etiqueta { margin: 0; display: grid; gap: 8px; }
+.etiqueta div { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--white); }
+.etiqueta dt { grid-column: 1; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.etiqueta dd { grid-column: 1; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.etiqueta dd.is-falta { color: var(--cranberry); }
+.etiqueta .chip { grid-column: 2; grid-row: 1 / span 2; }
+.chip--mini { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.chip[hidden] { display: none; }
