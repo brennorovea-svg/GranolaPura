@@ -18,6 +18,11 @@ Deno.serve(async (req) => {
 
   const b = await req.json().catch(() => null);
   if (!b) return erro('Pedido inválido.');
+  // Campo-isca invisível no formulário: só robô preenche.
+  if (String(b.site_ref ?? '').trim()) {
+    console.warn('Pedido recusado pelo campo-isca');
+    return erro('Pedido inválido.');
+  }
 
   const quantidade = Number(b.quantidade);
   if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > QTD_MAX) {

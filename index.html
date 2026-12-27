@@ -178,6 +178,10 @@
                 <div class="resumo__total"><dt>Total</dt><dd id="resumo-total">–</dd></div>
               </dl>
 
+              <!-- Campo-isca: invisível para pessoas; robô que preenche tudo é recusado. -->
+              <div class="isca" aria-hidden="true">
+                <label>Não preencha este campo <input type="text" id="site_ref" name="site_ref" tabindex="-1" autocomplete="off"></label>
+              </div>
               <button type="submit" id="pagar" class="btn btn--dark btn--lg field--full">Ir para o pagamento</button>
               <p class="field--full form__note">Pagamento seguro pelo Mercado Pago, com Pix ou cartão. A confirmação chega no seu e-mail.</p>
             </fieldset>
