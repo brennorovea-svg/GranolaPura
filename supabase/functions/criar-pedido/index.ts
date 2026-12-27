@@ -1,4 +1,4 @@
-// Grava o pedido e cria o pagamento no Mercado Pago (Checkout Pro).
+// Grava o pedido e cria a ordem no Mercado Pago (Checkout Pro, API de Orders).
 // Preço e frete são sempre recalculados aqui: o navegador só manda a quantidade,
 // o CEP e o serviço de entrega escolhido.
 import { db } from '../_shared/db.ts';
@@ -81,13 +81,14 @@ Deno.serve(async (req) => {
   await db.from('eventos_pedido').insert({ pedido_id: salvo.id, status: 'aguardando_pagamento' });
 
   const voltar = `${SITE_URL}/pedido.html?c=${salvo.codigo}`;
-  const funcoes = `${Deno.env.get('SUPABASE_URL')}/functions/v1`;
+  const reais = (centavos: number) => (centavos / 100).toFixed(2); // a API quer texto com 2 casas
   const itens = [
-    { id: 'granola-200g', title: PRODUTO, quantity: quantidade, unit_price: PRECO_CENTAVOS / 100, currency_id: 'BRL' },
-    { id: 'entrega', title: `Entrega · ${textoOpcao(frete)}`, quantity: 1, unit_price: frete.frete_centavos / 100, currency_id: 'BRL' },
-  ].filter((i) => i.unit_price > 0);
+    { external_code: 'granola-200g', title: PRODUTO, quantity: quantidade, unit_price: reais(PRECO_CENTAVOS) },
+    { external_code: 'entrega', title: `Entrega · ${textoOpcao(frete)}`, quantity: 1, unit_price: reais(frete.frete_centavos) },
+  ];
 
-  const r = await fetch('https://api.mercadopago.com/checkout/preferences', {
+  // Os avisos de pagamento chegam na URL cadastrada em Webhooks, no painel do Mercado Pago.
+  const r = await fetch('https://api.mercadopago.com/v1/orders', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${MP_ACCESS_TOKEN}`,
@@ -95,26 +96,29 @@ Deno.serve(async (req) => {
       'X-Idempotency-Key': salvo.id,
     },
     body: JSON.stringify({
-      items: itens,
-      payer: { name: nome, email },
+      type: 'online',
+      processing_mode: 'manual',
       external_reference: salvo.id,
-      notification_url: `${funcoes}/webhook-mercadopago`,
-      back_urls: { success: voltar, pending: voltar, failure: voltar },
-      auto_return: 'approved',
-      statement_descriptor: 'GRANOLAPURA',
-      payment_methods: { installments: 1 },
+      total_amount: reais(pedido.total_centavos),
+      items: itens,
+      payer: { email },
+      config: {
+        statement_descriptor: 'GRANOLAPURA',
+        online: { success_url: voltar, pending_url: voltar, failure_url: voltar, auto_return: 'approved' },
+        payment_method: { max_installments: 1 },
+      },
     }),
   });
 
   if (!r.ok) {
-    console.error('Mercado Pago recusou a preferência', r.status, await r.text());
+    console.error('Mercado Pago recusou a ordem', r.status, await r.text());
     await db.from('pedidos').update({ status: 'cancelado' }).eq('id', salvo.id);
     await db.from('eventos_pedido').insert({ pedido_id: salvo.id, status: 'cancelado', detalhe: 'falha ao criar pagamento' });
     return erro('O pagamento está indisponível agora. Tente de novo em instantes.', 502);
   }
 
-  const pref = await r.json();
-  await db.from('pedidos').update({ mp_preferencia_id: pref.id }).eq('id', salvo.id);
+  const ordem = await r.json();
+  await db.from('pedidos').update({ mp_ordem_id: ordem.id }).eq('id', salvo.id);
 
-  return json({ codigo: salvo.codigo, pagamento_url: pref.init_point });
+  return json({ codigo: salvo.codigo, pagamento_url: ordem.checkout_url });
 });
