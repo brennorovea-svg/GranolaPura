@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <!-- Só as letras da tag da Neon Scripts no rodapé -->
   <link href="https://fonts.googleapis.com/css2?family=Bungee+Inline&family=Space+Mono&text=NEOSCRIPTF%20&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -197,6 +197,10 @@
                 <div class="resumo__total"><dt>Total</dt><dd id="resumo-total">–</dd></div>
               </dl>
 
+              <!-- Campo-isca: invisível para pessoas; robô que preenche tudo é recusado. -->
+              <div class="isca" aria-hidden="true">
+                <label>Não preencha este campo <input type="text" id="site_ref" name="site_ref" tabindex="-1" autocomplete="off"></label>
+              </div>
               <button type="submit" id="pagar" class="btn btn--dark btn--lg field--full">Pagar com Pix</button>
               <p class="field--full form__note">Pagamento seguro pelo Mercado Pago. A confirmação chega no seu e-mail.</p>
             </fieldset>
@@ -315,6 +319,6 @@
   </footer>
 
   <script src="js/config.js?v=2" defer></script>
-  <script src="js/main.js?v=2" defer></script>
+  <script src="js/main.js?v=3" defer></script>
 </body>
 </html>

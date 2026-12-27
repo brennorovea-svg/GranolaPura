@@ -158,6 +158,7 @@ form.addEventListener('submit', async (e) => {
   const campos = ['logradouro', 'numero', 'complemento', 'bairro', 'nome', 'cpf', 'email', 'telefone', 'observacoes'];
   const corpo = { quantidade: state.qtd, cep: state.frete.endereco.cep, servico: state.opcao.id, forma: forma() };
   campos.forEach((c) => { corpo[c] = $(c)?.value.trim(); });
+  corpo.site_ref = $('site_ref')?.value ?? ''; // campo-isca: pessoa deixa vazio
 
   pagarEl.disabled = true;
   pagarEl.textContent = corpo.forma === 'pix' ? 'Gerando o Pix…' : 'Abrindo o pagamento…';

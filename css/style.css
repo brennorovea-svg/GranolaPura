@@ -771,3 +771,6 @@ a:hover { color: var(--cranberry); }
   .layer, .labels li, .reveal { opacity: 1; transform: none; }
   .hero__title { clip-path: none; }
 }
+
+/* Campo-isca anti-robô do formulário de compra: fora da tela, não some do DOM. */
+.isca { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
