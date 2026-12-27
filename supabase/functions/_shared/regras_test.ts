@@ -44,8 +44,8 @@ Deno.test('Nenhuma transportadora atende: lista vazia', () => {
 Deno.test('Caixas por quantidade', () => {
   const pesos = (q: number) => caixasPara(q).map((c) => c.peso_kg);
   assertEquals([1, 3, 4, 5, 6, 11].map(pesos), [[0.8], [0.8], [1.2], [1.2], [2.5], [2.5]]);
-  assertEquals([12, 20].map(pesos), [[5], [5]]);
-  assertEquals(caixasPara(22).map((c) => c.pacotes), [20, 2]);
+  assertEquals([12, 22].map(pesos), [[5], [5]]); // 22 = maior pedido (20) com os 2 de brinde
+  assertEquals(caixasPara(25).map((c) => c.pacotes), [22, 3]);
 });
 
 Deno.test('Compre 10, leve 11', () => {

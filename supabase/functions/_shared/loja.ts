@@ -16,7 +16,7 @@ export const CAIXAS = [
   { ate: 3, altura_cm: 24, largura_cm: 11, comprimento_cm: 15, peso_kg: 0.8 },
   { ate: 5, altura_cm: 15, largura_cm: 20, comprimento_cm: 20, peso_kg: 1.2 },
   { ate: 11, altura_cm: 30, largura_cm: 20, comprimento_cm: 20, peso_kg: 2.5 },
-  { ate: 20, altura_cm: 30, largura_cm: 30, comprimento_cm: 30, peso_kg: 5 },
+  { ate: 22, altura_cm: 30, largura_cm: 30, comprimento_cm: 30, peso_kg: 5 },
 ];
 
 // Divide o pedido em caixas: enche a maior e põe o resto na menor que couber.
