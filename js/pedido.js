@@ -74,15 +74,19 @@ $('pix-copiar').addEventListener('click', async () => {
     campo.focus();
     campo.select();
   }
+  $('pix-copiar').classList.toggle('is-copiado', copiou);
   $('pix-copiar').textContent = copiou ? 'Código copiado' : 'Código selecionado, copie';
-  setTimeout(() => { $('pix-copiar').textContent = 'Copiar código Pix'; }, 3000);
+  setTimeout(() => {
+    $('pix-copiar').classList.remove('is-copiado');
+    $('pix-copiar').textContent = 'Copiar código Pix';
+  }, 3000);
 });
 
 function comemorar(el) {
   // O QR Code some e a página encolhe: volta ao topo para a pessoa ver o selo.
   window.scrollTo({ top: 0 });
   $('pedido').classList.add('is-comemorando');
-  const cores = ['var(--honey)', 'var(--cranberry)', 'var(--kraft)', 'var(--ink)'];
+  const cores = ['var(--honey)', 'var(--green)', 'var(--kraft)', 'var(--ink)'];
   for (let i = 0; i < 16; i++) {
     const floco = document.createElement('i');
     const angulo = (i / 16) * Math.PI * 2 + 0.2;
