@@ -107,7 +107,7 @@ function mostrar(p) {
     aguardando_pagamento: tentativas < RAPIDAS
       ? 'Estamos esperando a confirmação do Mercado Pago. Se você já pagou, esta página atualiza sozinha.'
       : 'Ainda não recebemos a confirmação do pagamento. Pix pode levar alguns minutos, e esta página atualiza sozinha. Se precisar, fale com a gente no WhatsApp.',
-    pago: `Obrigado, ${p.primeiro_nome}! A sua granola será produzida na ${p.producao}, e postada na ${p.postagem}. Entrega ${p.prazo}. A confirmação foi para o seu e-mail.`,
+    pago: `Obrigado, ${p.primeiro_nome}! A sua granola será produzida na ${p.producao}, e postada na ${p.postagem}. Prazo de entrega: ${p.prazo}. A confirmação foi para o seu e-mail.`,
     saiu_para_entrega: `${p.primeiro_nome}, o seu pedido está a caminho.`,
     entregue: 'Pedido entregue. Bom apetite!',
     cancelado: 'Este pedido foi cancelado. Se tiver dúvida, fale com a gente no WhatsApp.',

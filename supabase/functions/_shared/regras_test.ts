@@ -1,6 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert@1';
 import { agenda, brindes, caixasPara, cpfValido } from './loja.ts';
-import { escolherOpcoes } from './melhorenvio.ts';
+import { escolherOpcoes, textoPrazo } from './melhorenvio.ts';
 import { assinaturaValida } from './mercadopago.ts';
 
 // Trecho real de uma cotação do Melhor Envio (02/11/2026), resumido.
@@ -79,4 +79,9 @@ Deno.test('CPF: confere os dígitos verificadores', () => {
   assertEquals(cpfValido('52998224724'), false);
   assertEquals(cpfValido('11111111111'), false);
   assertEquals(cpfValido('5299822472'), false);
+});
+
+Deno.test('Prazo de 2 dias aparece como 2 a 4; os outros não mudam', () => {
+  const texto = (prazo_dias: number) => textoPrazo({ id: 1, empresa: '', servico: '', frete_centavos: 0, prazo_dias });
+  assertEquals([1, 2, 3].map(texto), ['até 1 dia útil', '2 a 4 dias úteis', 'até 3 dias úteis']);
 });
