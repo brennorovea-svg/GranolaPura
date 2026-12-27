@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/painel.css">
 </head>
 <body class="pagina">
   <header class="header">
@@ -34,27 +35,70 @@
     <section id="pedidos" hidden>
       <div class="painel__topo">
         <h1 class="display">PEDIDOS</h1>
-        <div class="painel__filtros" role="tablist">
-          <button type="button" class="is-ativo" data-filtro="abertos">A entregar</button>
-          <button type="button" data-filtro="entregue">Entregues</button>
-          <button type="button" data-filtro="todos">Todos</button>
-        </div>
+        <p class="painel__atualizado"><span id="atualizado"></span> <button type="button" class="painel__link" id="atualizar">Atualizar agora</button></p>
       </div>
+
+      <div class="fila" id="fila"></div>
+
+      <div class="painel__barra">
+        <div class="painel__filtros" role="tablist" aria-label="Mostrar pedidos">
+          <button type="button" role="tab" class="is-ativo" data-filtro="pago">Para enviar <span data-conta="pago"></span></button>
+          <button type="button" role="tab" data-filtro="saiu_para_entrega">A caminho <span data-conta="saiu_para_entrega"></span></button>
+          <button type="button" role="tab" data-filtro="entregue">Entregues <span data-conta="entregue"></span></button>
+          <button type="button" role="tab" data-filtro="todos">Todos</button>
+        </div>
+        <label class="painel__busca">
+          <span class="sr-only">Buscar pedido</span>
+          <input type="search" id="busca" placeholder="Buscar por nome, código ou cidade" autocomplete="off">
+        </label>
+      </div>
+      <p class="painel__dica" id="dica"></p>
       <p class="form__erro" id="painel-erro" role="alert"></p>
       <div class="painel__lista" id="lista"></div>
     </section>
   </main>
 
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
   <template id="tpl-pedido">
     <article class="cartao pedido">
       <header class="pedido__topo">
-        <p><strong data-campo="codigo"></strong> · <span data-campo="quando"></span></p>
+        <div>
+          <p class="pedido__nome" data-campo="nome"></p>
+          <p class="pedido__meta"><span data-campo="codigo"></span> · pago <span data-campo="quando"></span></p>
+        </div>
         <span class="pedido__status" data-campo="status"></span>
       </header>
-      <p class="pedido__qtd" data-campo="itens"></p>
-      <p><strong data-campo="nome"></strong><br><a data-campo="telefone" target="_blank" rel="noopener"></a> · <span data-campo="email"></span></p>
-      <p data-campo="endereco"></p>
-      <p class="pedido__obs" data-campo="observacoes"></p>
+      <p class="pedido__alerta" data-campo="alerta"></p>
+
+      <div class="pedido__bloco pedido__bloco--destaque">
+        <p class="pedido__rotulo">Separar</p>
+        <p class="pedido__qtd" data-campo="pacotes"></p>
+        <p data-campo="caixa"></p>
+      </div>
+
+      <div class="pedido__bloco">
+        <p class="pedido__rotulo">Etiqueta no Melhor Envio</p>
+        <p data-campo="frete"></p>
+        <dl class="etiqueta">
+          <div><dt>Nome completo</dt><dd data-campo="e-nome"></dd><button type="button" class="chip chip--mini" data-copiar="nome">Copiar</button></div>
+          <div><dt>CPF</dt><dd data-campo="e-cpf"></dd><button type="button" class="chip chip--mini" data-copiar="cpf">Copiar</button></div>
+          <div><dt>CEP</dt><dd data-campo="e-cep"></dd><button type="button" class="chip chip--mini" data-copiar="cep">Copiar</button></div>
+          <div><dt>Endereço completo</dt><dd data-campo="e-endereco"></dd><button type="button" class="chip chip--mini" data-copiar="endereco">Copiar</button></div>
+          <div><dt>Telefone</dt><dd data-campo="e-telefone"></dd><button type="button" class="chip chip--mini" data-copiar="telefone">Copiar</button></div>
+        </dl>
+        <div class="pedido__copiar">
+          <button type="button" class="chip" data-copiar="tudo">Copiar os 5 dados</button>
+        </div>
+      </div>
+
+      <div class="pedido__bloco">
+        <p class="pedido__rotulo">Cliente</p>
+        <p><a class="chip chip--zap" data-campo="whatsapp" target="_blank" rel="noopener"></a> <button type="button" class="chip" data-copiar="email" data-campo="email"></button></p>
+        <p class="pedido__obs" data-campo="observacoes"></p>
+        <p class="pedido__valor" data-campo="valor"></p>
+      </div>
+
       <div class="pedido__acoes"></div>
     </article>
   </template>
