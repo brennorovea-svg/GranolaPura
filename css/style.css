@@ -8,6 +8,7 @@
   --muted: #4A3D30;
   --honey: #F2C66B;
   --cranberry: #A3283A;
+  --green: #2F7D4A; /* sucesso; o cranberry parece erro */
   --white: #FFFFFF;
   --gutter: clamp(20px, 4.4vw, 64px);
   --section: clamp(64px, 8vw, 112px);
@@ -305,6 +306,7 @@ a:hover { color: var(--cranberry); }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; }
 .field--full { grid-column: 1 / -1; }
 
+.field input:focus-visible { outline-color: var(--ink); }
 .field input {
   min-height: 44px;
   padding: 0 12px;
@@ -676,7 +678,7 @@ a:hover { color: var(--cranberry); }
 .selo-pago circle, .selo-pago path { fill: none; stroke-width: 5; transform-box: fill-box; transform-origin: center; }
 .selo-pago__trilho { stroke: var(--kraft-light); }
 .selo-pago__anel { stroke: var(--ink); stroke-linecap: round; stroke-dasharray: 1; rotate: -90deg; }
-.selo-pago .selo-pago__fundo { fill: var(--cranberry); }
+.selo-pago .selo-pago__fundo { fill: var(--green); }
 .selo-pago .selo-pago__check { stroke: var(--cream); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
 .selo-pago.is-esperando .selo-pago__fundo { fill: var(--honey); animation: selo-respira 1.8s ease-in-out infinite; }
 .selo-pago.is-esperando .selo-pago__check { opacity: 0; }
@@ -709,6 +711,7 @@ a:hover { color: var(--cranberry); }
 .pix__copia { display: grid; gap: 12px; min-width: 0; }
 .pix__copia input { box-sizing: border-box; width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ink); background: var(--white); border: 1.5px solid var(--ink); border-radius: 12px; text-overflow: ellipsis; }
 .pix__copia button { border: none; font-family: inherit; cursor: pointer; }
+.pix__copia button.is-copiado, .pix__copia button.is-copiado:hover { background: var(--green); color: var(--cream); }
 @media (max-width: 620px) {
   .pix { grid-template-columns: 1fr; justify-items: center; }
   .pix__copia { width: 100%; }
@@ -726,7 +729,7 @@ a:hover { color: var(--cranberry); }
   background: var(--white);
 }
 .linha li.is-feito { color: var(--ink); font-weight: 700; }
-.linha li.is-feito::before { background: var(--cranberry); }
+.linha li.is-feito::before { background: var(--green); }
 
 .painel__login { display: grid; gap: 14px; }
 .painel__login .btn { border: none; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
