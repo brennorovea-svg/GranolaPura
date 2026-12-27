@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Granola Pura · Granola artesanal em São Paulo</title>
-  <meta name="description" content="Granola artesanal feita à mão em São Paulo. 12 ingredientes, pacote de 200 g por R$ 17,00. Peça pelo WhatsApp.">
+  <meta name="description" content="Granola artesanal feita à mão em São Paulo. 12 ingredientes, pacote de 200 g por R$ 17,00. Peça pelo site e receba em casa.">
   <meta name="theme-color" content="#D9AC72">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Granola Pura">
@@ -130,20 +130,60 @@
                   <output id="qtd" aria-live="polite">1</output>
                   <button type="button" data-qty="1" aria-label="Aumentar quantidade">+</button>
                 </div>
-                <p>Total: <strong id="total">R$ 17,00</strong></p>
+                <p>Produtos: <strong id="subtotal">R$ 17,00</strong></p>
               </div>
+              <p class="promo" id="promo" aria-live="polite">Compre 10, leve 11.</p>
             </div>
-            <label class="field">CEP de entrega
-              <input type="text" id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">
-            </label>
-            <label class="field">Seu nome
-              <input type="text" id="nome" autocomplete="name" placeholder="Como podemos te chamar">
-            </label>
-            <a href="https://wa.me/5511948177429" id="wa-link" target="_blank" rel="noopener" class="btn btn--dark btn--lg field--full">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg>
-              Pedir pelo WhatsApp
-            </a>
-            <p class="field--full form__note">O WhatsApp abre com o pedido já escrito. É só enviar: o frete e o pagamento são combinados por lá.</p>
+
+            <div class="field field--full">
+              <label for="cep">CEP de entrega</label>
+              <div class="cep-row">
+                <input type="text" id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required>
+                <button type="button" id="calcular-frete" class="btn btn--dark">Calcular frete</button>
+              </div>
+              <p class="frete" id="frete" role="status" aria-live="polite"></p>
+              <div class="opcoes-frete" id="opcoes-frete" role="radiogroup" aria-label="Opções de entrega"></div>
+            </div>
+
+            <fieldset class="entrega field--full" id="entrega" hidden>
+              <legend class="field__label">Entrega</legend>
+              <label class="field field--full">Rua
+                <input type="text" id="logradouro" name="logradouro" autocomplete="address-line1" required>
+              </label>
+              <label class="field">Número
+                <input type="text" id="numero" name="numero" autocomplete="address-line2" required>
+              </label>
+              <label class="field">Complemento
+                <input type="text" id="complemento" name="complemento" placeholder="Apto, bloco, casa">
+              </label>
+              <label class="field field--full">Bairro
+                <input type="text" id="bairro" name="bairro" autocomplete="address-level3" required>
+              </label>
+              <label class="field field--full">Seu nome
+                <input type="text" id="nome" name="nome" autocomplete="name" required>
+              </label>
+              <label class="field">E-mail
+                <input type="email" id="email" name="email" autocomplete="email" required>
+              </label>
+              <label class="field">Celular com DDD
+                <input type="tel" id="telefone" name="telefone" autocomplete="tel" inputmode="tel" placeholder="(11) 90000-0000" required>
+              </label>
+              <label class="field field--full">Observações para a entrega (opcional)
+                <input type="text" id="observacoes" name="observacoes" maxlength="300" placeholder="Portaria, melhor horário…">
+              </label>
+
+              <dl class="resumo field--full">
+                <div><dt>Produtos</dt><dd id="resumo-produtos">R$ 17,00</dd></div>
+                <div><dt>Entrega</dt><dd id="resumo-frete">–</dd></div>
+                <div class="resumo__total"><dt>Total</dt><dd id="resumo-total">–</dd></div>
+              </dl>
+
+              <button type="submit" id="pagar" class="btn btn--dark btn--lg field--full">Ir para o pagamento</button>
+              <p class="field--full form__note">Pagamento seguro pelo Mercado Pago, com Pix ou cartão. A confirmação chega no seu e-mail.</p>
+            </fieldset>
+
+            <p class="field--full form__erro" id="form-erro" role="alert"></p>
+            <p class="field--full form__note">Dúvidas? <a href="https://wa.me/5511948177429" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a>.</p>
           </form>
         </div>
       </div>
@@ -167,6 +207,54 @@
       </div>
     </section>
 
+    <section class="faq" id="duvidas">
+      <div class="wrap faq__inner">
+        <h2 class="display">DÚVIDAS FREQUENTES</h2>
+        <div class="faq__lista">
+          <details>
+            <summary>Quando a granola é feita e enviada?</summary>
+            <p>A produção é semanal, artesanal e sob encomenda, para a granola chegar o mais fresca possível. Normalmente produzimos às terças e postamos às quartas. Pedidos pagos até segunda entram na produção da semana. De terça em diante, ficam para a semana seguinte.</p>
+          </details>
+          <details>
+            <summary>Qual é a validade?</summary>
+            <p>1 mês a contar da data de produção.</p>
+          </details>
+          <details>
+            <summary>Tem desconto para quantidade?</summary>
+            <p>A cada 10 pacotes na mesma compra, você ganha mais 1: compre 10, leve 11.</p>
+          </details>
+          <details>
+            <summary>Vocês entregam na minha cidade?</summary>
+            <p>Entregamos no Brasil todo. Digite o CEP no pedido para ver as transportadoras, o preço e o prazo, que conta a partir da postagem.</p>
+          </details>
+          <details>
+            <summary>Como posso pagar?</summary>
+            <p>Com Pix ou cartão, pelo Mercado Pago. A confirmação chega no seu e-mail.</p>
+          </details>
+          <details>
+            <summary>Como acompanho o pedido?</summary>
+            <p>O e-mail de confirmação traz o link do seu pedido. Avisamos também quando ele sai para entrega.</p>
+          </details>
+          <details>
+            <summary>Tem glúten ou castanhas?</summary>
+            <p>Sim. A receita leva trigo, aveia, amêndoa e castanha-do-pará. A lista completa está em <a href="#receita">a receita</a>.</p>
+          </details>
+          <details>
+            <summary>Posso trocar o produto?</summary>
+            <p>Por ser alimento, não trocamos por gosto ou preferência. Trocamos quando o pedido chega danificado ou com a quantidade errada.</p>
+          </details>
+          <details>
+            <summary>Chegou danificado ou com a quantidade errada. E agora?</summary>
+            <p>Mande uma foto pelo <a href="https://wa.me/5511948177429" target="_blank" rel="noopener">WhatsApp (11) 94817-7429</a> assim que receber, com o código do pedido. Enviamos o que faltou ou um pacote novo, ou devolvemos o dinheiro, como você preferir.</p>
+          </details>
+          <details>
+            <summary>E se eu desistir da compra?</summary>
+            <p>Avise pelo <a href="https://wa.me/5511948177429" target="_blank" rel="noopener">WhatsApp (11) 94817-7429</a> em até 7 dias depois de receber, com o pacote fechado. Devolvemos o valor pago, com o frete, pelo mesmo meio de pagamento. A devolução não tem custo para você.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <section class="narua">
       <div class="wrap narua__inner">
         <div class="reveal">
@@ -187,9 +275,11 @@
       <p class="footer__brand">GRANOLA PURA</p>
       <nav class="footer__links" aria-label="Contato">
         <a href="https://www.instagram.com/granola.pura" target="_blank" rel="noopener">Instagram @granola.pura</a>
-        <a href="https://wa.me/5511948177429" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://wa.me/5511948177429" target="_blank" rel="noopener">WhatsApp (11) 94817-7429</a>
+        <a href="#duvidas">Dúvidas e trocas</a>
       </nav>
       <p class="footer__copy">© <span id="ano">2026</span> Granola Pura</p>
+      <p class="footer__legal">Lynda Marumi Furuya · CNPJ 29.750.632/0001-54 · Rua Clemente Tavares, 9, Franco da Rocha/SP, CEP 07867-080</p>
     </div>
     <div class="footer__credit">
       <a class="neon-tag" href="https://neonscripts.com.br" target="_blank" rel="noopener" aria-label="Site feito por Neon Scripts">
@@ -205,6 +295,7 @@
     </div>
   </footer>
 
+  <script src="js/config.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
