@@ -48,7 +48,10 @@ insert into public.admins (email) values ('email-da-lynda@exemplo.com');
 
 O preço vem do Melhor Envio, na conta da Lynda, a cada CEP digitado. O site mostra a opção mais barata de cada transportadora aceita: Loggi, Jadlog e SEDEX.
 
-- **Caixas:** medidas, peso (caixa cheia) e quantos pacotes cabem ficam em `CAIXAS`, em `supabase/functions/_shared/loja.ts`. Pedidos com mais de 11 pacotes vão em mais de uma caixa, e o frete é a soma.
+- **Promoção:** a cada 10 pacotes, 1 grátis (`brindes`, em `_shared/loja.ts` e em `js/config.js`).
+- **Produção:** terça, com postagem na quarta (`agenda`, em `_shared/loja.ts`). Pedido pago de terça em diante vai para a semana seguinte.
+- **Transportadoras:** só serviços com postagem no Melhor Ponto; os outros aparecem apenas se nenhum deles atender o CEP (`_shared/melhorenvio.ts`).
+- **Caixas:** medidas, peso (caixa cheia) e quantos pacotes cabem ficam em `CAIXAS`, em `supabase/functions/_shared/loja.ts`. Pedidos com mais de 20 pacotes (contando o brinde) vão em mais de uma caixa, e o frete é a soma.
 - **Transportadoras:** a lista fica em `aceita`, em `supabase/functions/_shared/melhorenvio.ts`.
 - **Etiqueta:** a Lynda compra no Melhor Envio depois do pagamento confirmado.
 

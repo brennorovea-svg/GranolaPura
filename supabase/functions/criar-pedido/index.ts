@@ -4,7 +4,7 @@
 import { db } from '../_shared/db.ts';
 import { buscarEndereco } from '../_shared/frete.ts';
 import { cors, erro, json } from '../_shared/http.ts';
-import { novoCodigo, PRECO_CENTAVOS, PRODUTO, QTD_MAX, SITE_URL, soDigitos } from '../_shared/loja.ts';
+import { brindes, novoCodigo, PRECO_CENTAVOS, PRODUTO, QTD_MAX, SITE_URL, soDigitos } from '../_shared/loja.ts';
 import { cotar, textoOpcao, textoPrazo } from '../_shared/melhorenvio.ts';
 
 const MP_ACCESS_TOKEN = Deno.env.get('MP_ACCESS_TOKEN');
@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     frete_centavos: frete.frete_centavos,
     total_centavos: quantidade * PRECO_CENTAVOS + frete.frete_centavos,
     regiao: textoOpcao(frete),
-    prazo: textoPrazo(frete),
+    prazo: `${textoPrazo(frete)} após a postagem`,
     servico_frete: frete.id,
     nome,
     email,
@@ -83,7 +83,7 @@ Deno.serve(async (req) => {
   const voltar = `${SITE_URL}/pedido.html?c=${salvo.codigo}`;
   const reais = (centavos: number) => (centavos / 100).toFixed(2); // a API quer texto com 2 casas
   const itens = [
-    { external_code: 'granola-200g', title: PRODUTO, quantity: quantidade, unit_price: reais(PRECO_CENTAVOS) },
+    { external_code: 'granola-200g', title: brindes(quantidade) ? `${PRODUTO} (+${brindes(quantidade)} grátis)` : PRODUTO, quantity: quantidade, unit_price: reais(PRECO_CENTAVOS) },
     { external_code: 'entrega', title: `Entrega · ${textoOpcao(frete)}`, quantity: 1, unit_price: reais(frete.frete_centavos) },
   ];
 

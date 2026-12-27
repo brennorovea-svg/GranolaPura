@@ -23,6 +23,10 @@ function atualizar() {
   const produtos = PRECO * state.qtd;
   $('qtd').textContent = state.qtd;
   $('subtotal').textContent = brl(produtos);
+  const gratis = window.LOJA.brindes(state.qtd);
+  $('promo').textContent = gratis
+    ? `Você leva ${state.qtd + gratis}: ${gratis} ${gratis === 1 ? 'pacote é grátis' : 'pacotes são grátis'}.`
+    : 'Compre 10, leve 11.';
   $('resumo-produtos').textContent = brl(produtos);
   const frete = state.opcao ? state.opcao.frete_centavos : null;
   $('resumo-frete').textContent = frete === null ? '–' : brl(frete);
@@ -105,7 +109,7 @@ async function calcularFrete() {
     } else {
       const primeiraVez = !state.frete;
       state.frete = f;
-      freteEl.textContent = `Entrega para ${[f.endereco.bairro, f.endereco.cidade].filter(Boolean).join(', ')}:`;
+      freteEl.textContent = `Entrega para ${[f.endereco.bairro, f.endereco.cidade].filter(Boolean).join(', ')}. Postamos na ${f.postagem}, e o prazo conta a partir daí:`;
       mostrarOpcoes(f.opcoes);
       if (primeiraVez) {
         $('logradouro').value = f.endereco.logradouro || $('logradouro').value;

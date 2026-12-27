@@ -4,11 +4,19 @@ export const PRODUTO = 'Granola Pura · pacote 200 g';
 export const PRECO_CENTAVOS = 1700;
 export const QTD_MAX = 20;
 
+// Promoção: a cada 10 pacotes comprados, 1 de brinde. O site repete esta conta em js/config.js.
+export const brindes = (quantidade: number) => Math.floor(quantidade / 10);
+export const textoPacotes = (quantidade: number) => {
+  const gratis = brindes(quantidade);
+  return `${quantidade} × pacote 200 g${gratis ? ` + ${gratis} grátis` : ''}`;
+};
+
 // Caixas que a Lynda usa, com medidas e peso da caixa cheia. Da menor para a maior.
 export const CAIXAS = [
   { ate: 3, altura_cm: 24, largura_cm: 11, comprimento_cm: 15, peso_kg: 0.8 },
   { ate: 5, altura_cm: 15, largura_cm: 20, comprimento_cm: 20, peso_kg: 1.2 },
   { ate: 11, altura_cm: 30, largura_cm: 20, comprimento_cm: 20, peso_kg: 2.5 },
+  { ate: 20, altura_cm: 30, largura_cm: 30, comprimento_cm: 30, peso_kg: 5 },
 ];
 
 // Divide o pedido em caixas: enche a maior e põe o resto na menor que couber.
@@ -21,6 +29,21 @@ export function caixasPara(quantidade: number) {
     resta -= pacotes;
   }
   return caixas;
+}
+
+// Produção sob encomenda toda terça e postagem na quarta. Pedido pago até segunda
+// entra na produção da semana; de terça em diante, na da semana seguinte.
+export function agenda(quando: Date) {
+  // Data de São Paulo guardada em UTC, para somar dias sem depender do fuso do servidor.
+  const [ano, mes, dia] = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' })
+    .format(quando).split('-').map(Number);
+  const diaDaSemana = new Date(Date.UTC(ano, mes - 1, dia)).getUTCDay();
+  const espera = ((2 - diaDaSemana + 7) % 7) || 7; // dias até a próxima terça
+  const data = (dias: number) => {
+    const d = new Date(Date.UTC(ano, mes - 1, dia + dias));
+    return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  };
+  return { producao: `terça, ${data(espera)}`, postagem: `quarta, ${data(espera + 1)}` };
 }
 
 export const SITE_URL = Deno.env.get('SITE_URL') ?? 'https://www.granolapura.com.br';

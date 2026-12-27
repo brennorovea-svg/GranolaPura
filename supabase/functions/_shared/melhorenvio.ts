@@ -1,13 +1,18 @@
 // Frete pelo Melhor Envio, na conta da Lynda.
 // O CEP de origem vem do endereço cadastrado na conta (token com users-read).
 // CEP_ORIGEM nos segredos, se existir, tem prioridade.
-import { caixasPara, PRECO_CENTAVOS, soDigitos } from './loja.ts';
+import { brindes, caixasPara, PRECO_CENTAVOS, soDigitos } from './loja.ts';
 
 const BASE = Deno.env.get('MELHOR_ENVIO_BASE') ?? 'https://melhorenvio.com.br/api/v2';
 const TOKEN = Deno.env.get('MELHOR_ENVIO_TOKEN');
 // Transportadoras que a Lynda usa. Nos Correios, só SEDEX. As outras da conta (J&T etc.) ficam de fora.
 const aceita = (empresa: string, servico: string) =>
-  empresa === 'Loggi' || empresa === 'Jadlog' || (empresa === 'Correios' && servico === 'SEDEX');
+  empresa === 'Loggi' || empresa === 'Jadlog' || empresa === 'Buslog' || (empresa === 'Correios' && servico === 'SEDEX');
+
+// Serviços que podem ser postados no Melhor Ponto (hoje "Ponto Parceiro"), onde a Lynda deixa
+// todos os pacotes da semana: https://centraldeajuda.melhorenvio.com.br/hc/pt-br/articles/31220422959124
+const noMelhorPonto = (empresa: string, servico: string) =>
+  empresa === 'Jadlog' ? servico === '.Package Centralizado' : empresa === 'Loggi' ? servico === 'Express' : true;
 
 export type OpcaoFrete = {
   id: number;
@@ -55,7 +60,8 @@ export async function cepOrigem(): Promise<string> {
 }
 
 // Recebe uma cotação do Melhor Envio por caixa e devolve o que o site mostra: o serviço
-// mais barato de cada transportadora. Com mais de uma caixa, soma os preços e usa o maior prazo.
+// mais barato de cada transportadora, só com postagem no Melhor Ponto. Se nenhum serviço de lá
+// atender o CEP, vale qualquer um das transportadoras aceitas. Com mais de uma caixa, soma os preços e usa o maior prazo.
 export function escolherOpcoes(cotacoes: any[][]): OpcaoFrete[] {
   const porCaixa = cotacoes.map((resposta) =>
     resposta
@@ -81,13 +87,15 @@ export function escolherOpcoes(cotacoes: any[][]): OpcaoFrete[] {
     }];
   }).sort((a, b) => a.frete_centavos - b.frete_centavos || a.prazo_dias - b.prazo_dias);
 
-  return somadas.filter((o, i) => somadas.findIndex((x) => x.empresa === o.empresa) === i);
+  const preferidas = somadas.filter((o) => noMelhorPonto(o.empresa, o.servico));
+  const lista = preferidas.length ? preferidas : somadas;
+  return lista.filter((o, i) => lista.findIndex((x) => x.empresa === o.empresa) === i);
 }
 
 export async function cotar(cepDestino: string, quantidade: number): Promise<OpcaoFrete[]> {
   const from = { postal_code: await cepOrigem() };
   const to = { postal_code: soDigitos(cepDestino) };
-  const cotacoes = await Promise.all(caixasPara(quantidade).map((caixa) =>
+  const cotacoes = await Promise.all(caixasPara(quantidade + brindes(quantidade)).map((caixa) =>
     chamar('/me/shipment/calculate', {
       method: 'POST',
       body: JSON.stringify({

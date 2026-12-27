@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { caixasPara } from './loja.ts';
+import { agenda, brindes, caixasPara } from './loja.ts';
 import { escolherOpcoes } from './melhorenvio.ts';
 import { assinaturaValida } from './mercadopago.ts';
 
@@ -8,13 +8,19 @@ const cotacao = [
   { id: 1, name: 'PAC', company: { name: 'Correios' }, error: 'Transportadora não atende este trecho.' },
   { id: 2, name: 'SEDEX', company: { name: 'Correios' }, price: '12.62', custom_price: '12.62', delivery_time: 1, custom_delivery_time: 2 },
   { id: 4, name: '.Com', company: { name: 'Jadlog' }, price: '13.16', custom_price: '13.16', custom_delivery_time: 6 },
+  { id: 27, name: '.Package Centralizado', company: { name: 'Jadlog' }, price: '13.49', custom_price: '13.49', custom_delivery_time: 7 },
   { id: 31, name: 'Express', company: { name: 'Loggi' }, price: '9.85', custom_price: '9.85', custom_delivery_time: 2 },
   { id: 32, name: 'Loggi Ponto', company: { name: 'Loggi' }, price: '10.43', custom_price: '10.43', custom_delivery_time: 4 },
   { id: 40, name: 'Standard', company: { name: 'JeT' }, price: '8.00', custom_price: '8.00', custom_delivery_time: 5 },
 ];
 
 Deno.test('A mais barata de cada transportadora, sem J&T e sem as que deram erro', () => {
-  assertEquals(escolherOpcoes([cotacao]).map((o) => o.id), [31, 2, 4]);
+  assertEquals(escolherOpcoes([cotacao]).map((o) => o.id), [31, 2, 27]);
+});
+
+Deno.test('Só fora do Melhor Ponto quando nada de lá atende', () => {
+  const semPonto = cotacao.filter((o) => ['.Com', 'Loggi Ponto'].includes(o.name));
+  assertEquals(escolherOpcoes([semPonto]).map((o) => o.id), [32, 4]);
 });
 
 Deno.test('Preço em centavos e prazo combinado do Melhor Envio', () => {
@@ -38,9 +44,19 @@ Deno.test('Nenhuma transportadora atende: lista vazia', () => {
 Deno.test('Caixas por quantidade', () => {
   const pesos = (q: number) => caixasPara(q).map((c) => c.peso_kg);
   assertEquals([1, 3, 4, 5, 6, 11].map(pesos), [[0.8], [0.8], [1.2], [1.2], [2.5], [2.5]]);
-  assertEquals(pesos(12), [2.5, 0.8]);
-  assertEquals(pesos(20), [2.5, 2.5]);
-  assertEquals(caixasPara(20).map((c) => c.pacotes), [11, 9]);
+  assertEquals([12, 20].map(pesos), [[5], [5]]);
+  assertEquals(caixasPara(22).map((c) => c.pacotes), [20, 2]);
+});
+
+Deno.test('Compre 10, leve 11', () => {
+  assertEquals([1, 9, 10, 19, 20].map(brindes), [0, 0, 1, 1, 2]);
+});
+
+Deno.test('Produção na próxima terça e postagem na quarta, no horário de São Paulo', () => {
+  const quarta = (iso: string) => agenda(new Date(iso)).postagem;
+  assertEquals(agenda(new Date('2026-12-27T22:00:00Z')), { producao: 'terça, 29/12', postagem: 'quarta, 30/12' });
+  assertEquals(quarta('2026-12-29T02:59:00Z'), 'quarta, 30/12'); // segunda, 23:59
+  assertEquals(quarta('2026-12-29T03:00:00Z'), 'quarta, 06/01'); // terça, 00:00
 });
 
 async function assinar(segredo: string, manifesto: string) {

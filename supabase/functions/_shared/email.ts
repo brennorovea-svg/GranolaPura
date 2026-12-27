@@ -1,4 +1,4 @@
-import { brl, SITE_URL, STATUS_TEXTO } from './loja.ts';
+import { agenda, brindes, brl, SITE_URL, STATUS_TEXTO, textoPacotes } from './loja.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
 const REMETENTE = Deno.env.get('EMAIL_REMETENTE') ?? 'Granola Pura <pedidos@granolapura.com.br>';
@@ -31,7 +31,7 @@ const endereco = (p: Pedido) =>
 
 const resumo = (p: Pedido) => `
   <table cellpadding="6" style="border-collapse:collapse;font-size:15px">
-    <tr><td>${p.quantidade} × pacote 200 g</td><td align="right">${brl(p.quantidade * p.preco_centavos)}</td></tr>
+    <tr><td>${textoPacotes(p.quantidade)}</td><td align="right">${brl(p.quantidade * p.preco_centavos)}</td></tr>
     <tr><td>Entrega (${esc(p.regiao)})</td><td align="right">${brl(p.frete_centavos)}</td></tr>
     <tr><td><b>Total</b></td><td align="right"><b>${brl(p.total_centavos)}</b></td></tr>
   </table>`;
@@ -44,16 +44,19 @@ const moldura = (conteudo: string) => `
 
 export async function emailPedidoPago(p: Pedido) {
   const primeiroNome = esc(String(p.nome).split(' ')[0]);
+  const { producao, postagem } = agenda(p.pago_em ? new Date(p.pago_em) : new Date());
   await enviar(p.email, `Pedido ${p.codigo} confirmado`, moldura(`
     <p>Oi, ${primeiroNome}! Recebemos o seu pagamento e o seu pedido já está com a gente.</p>
     ${resumo(p)}
+    <p>A nossa produção é semanal, artesanal e sob encomenda, para o produto chegar o mais fresco possível. A sua granola será produzida na <b>${producao}</b>, e postada na <b>${postagem}</b>. Cada pacote vale 1 mês a partir da produção.</p>
     <p><b>Entrega:</b> ${esc(p.prazo)}, em:<br>${endereco(p)}</p>
     <p><a href="${link(p)}">Acompanhe o pedido ${p.codigo}</a></p>`));
 
   if (EMAIL_LOJA) {
-    await enviar(EMAIL_LOJA, `Novo pedido pago: ${p.quantidade} pct · ${esc(p.regiao)} · ${p.codigo}`, moldura(`
+    await enviar(EMAIL_LOJA, `Novo pedido pago: ${p.quantidade + brindes(p.quantidade)} pct · ${esc(p.regiao)} · ${p.codigo}`, moldura(`
       <p><b>${esc(p.nome)}</b> · ${esc(p.telefone)} · ${esc(p.email)}</p>
       ${resumo(p)}
+      <p><b>Produzir:</b> ${producao} · <b>Postar:</b> ${postagem}</p>
       <p>${endereco(p)}</p>
       ${p.observacoes ? `<p><b>Observações:</b> ${esc(p.observacoes)}</p>` : ''}
       <p><a href="${SITE_URL}/painel.html">Abrir o painel</a></p>`));

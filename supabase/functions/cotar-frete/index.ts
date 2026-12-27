@@ -2,7 +2,7 @@
 // frete do Melhor Envio, da mais barata para a mais cara.
 import { buscarEndereco } from '../_shared/frete.ts';
 import { cors, erro, json } from '../_shared/http.ts';
-import { QTD_MAX } from '../_shared/loja.ts';
+import { agenda, QTD_MAX } from '../_shared/loja.ts';
 import { cotar, textoOpcao, textoPrazo } from '../_shared/melhorenvio.ts';
 
 Deno.serve(async (req) => {
@@ -20,6 +20,7 @@ Deno.serve(async (req) => {
     return json({
       atende: true,
       endereco,
+      postagem: agenda(new Date()).postagem,
       opcoes: opcoes.map((o) => ({ ...o, nome: textoOpcao(o), prazo: textoPrazo(o) })),
     });
   } catch (e) {

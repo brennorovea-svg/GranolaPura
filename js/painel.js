@@ -52,7 +52,8 @@ function cartao(p) {
   campo('quando', data(p.pago_em || p.criado_em));
   campo('status', STATUS[p.status]);
   el.querySelector('[data-campo="status"]').dataset.status = p.status;
-  campo('itens', `${p.quantidade} × 200 g · ${brl(p.total_centavos)} (frete ${brl(p.frete_centavos)})`);
+  const gratis = window.LOJA.brindes(p.quantidade);
+  campo('itens', `${p.quantidade}${gratis ? ` + ${gratis} grátis` : ''} × 200 g · ${brl(p.total_centavos)} (frete ${brl(p.frete_centavos)})`);
   campo('nome', p.nome);
   const tel = el.querySelector('[data-campo="telefone"]');
   tel.textContent = p.telefone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
