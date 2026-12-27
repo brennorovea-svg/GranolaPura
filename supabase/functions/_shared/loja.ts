@@ -4,14 +4,24 @@ export const PRODUTO = 'Granola Pura · pacote 200 g';
 export const PRECO_CENTAVOS = 1700;
 export const QTD_MAX = 20;
 
-// Um pacote embalado para envio. Provisório até a Lynda medir a caixa de verdade.
-export const PACOTE = {
-  largura_cm: 16,
-  altura_cm: 5,
-  comprimento_cm: 24,
-  peso_kg: 0.25,
-  valor_reais: PRECO_CENTAVOS / 100,
-};
+// Caixas que a Lynda usa, com medidas e peso da caixa cheia. Da menor para a maior.
+export const CAIXAS = [
+  { ate: 3, altura_cm: 24, largura_cm: 11, comprimento_cm: 15, peso_kg: 0.8 },
+  { ate: 5, altura_cm: 15, largura_cm: 20, comprimento_cm: 20, peso_kg: 1.2 },
+  { ate: 11, altura_cm: 30, largura_cm: 20, comprimento_cm: 20, peso_kg: 2.5 },
+];
+
+// Divide o pedido em caixas: enche a maior e põe o resto na menor que couber.
+export function caixasPara(quantidade: number) {
+  const maior = CAIXAS[CAIXAS.length - 1];
+  const caixas = [];
+  for (let resta = quantidade; resta > 0;) {
+    const pacotes = Math.min(resta, maior.ate);
+    caixas.push({ ...CAIXAS.find((c) => pacotes <= c.ate)!, pacotes });
+    resta -= pacotes;
+  }
+  return caixas;
+}
 
 export const SITE_URL = Deno.env.get('SITE_URL') ?? 'https://www.granolapura.com.br';
 

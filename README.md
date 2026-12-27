@@ -15,7 +15,7 @@ Site da Granola Pura, granola artesanal de São Paulo. Site estático no GitHub 
 
 ## Como funciona a venda
 
-1. `cotar-frete`: recebe o CEP, busca o endereço no ViaCEP e devolve preço e prazo pela tabela `regioes_entrega`.
+1. `cotar-frete`: recebe o CEP, busca o endereço no ViaCEP e devolve as opções de entrega com preço e prazo do Melhor Envio.
 2. `criar-pedido`: recalcula preço e frete no servidor, grava o pedido e cria o pagamento no Mercado Pago (Checkout Pro). O site manda o cliente para o link de pagamento.
 3. `webhook-mercadopago`: recebe o aviso do Mercado Pago, valida a assinatura, confere o pagamento na API e marca o pedido como pago. Manda o e-mail de confirmação para o cliente e o aviso para a loja.
 4. `status-pedido`: alimenta a página de acompanhamento, sem expor e-mail, telefone ou endereço.
@@ -27,6 +27,8 @@ O público não lê nem grava nenhuma tabela: tudo passa pelas funções, e a RL
 
 | Segredo | Para quê |
 |---|---|
+| `MELHOR_ENVIO_TOKEN` | Cotação de frete na conta da Lynda. Permissões `shipping-calculate` e `users-read`. |
+| `CEP_ORIGEM` | Opcional. Padrão: o endereço padrão da conta do Melhor Envio. |
 | `MP_ACCESS_TOKEN` | Access Token do Mercado Pago (de teste, depois o de produção). |
 | `MP_WEBHOOK_SECRET` | Assinatura secreta do webhook (Mercado Pago › Suas integrações › Webhooks). |
 | `RESEND_API_KEY` | Envio dos e-mails. Sem ela, os e-mails só vão para o log. |
@@ -34,7 +36,7 @@ O público não lê nem grava nenhuma tabela: tudo passa pelas funções, e a RL
 | `EMAIL_LOJA` | E-mail que recebe o aviso de pedido pago. |
 | `SITE_URL` | Opcional. Padrão: `https://www.granolapura.com.br`. |
 
-No Mercado Pago, cadastre o webhook com a URL `https://cxcdcjkalgezcwxspzrq.supabase.co/functions/v1/webhook-mercadopago` e o evento **Pagamentos**.
+No Mercado Pago, cadastre o webhook com a URL `https://khjizxhjygtemxyqbsio.supabase.co/functions/v1/webhook-mercadopago` e o evento **Pagamentos**.
 
 Para o painel: em Authentication › URL Configuration, use `https://www.granolapura.com.br` como Site URL e adicione `https://www.granolapura.com.br/painel.html` nas Redirect URLs. Depois convide a Lynda em Authentication › Users › Invite e cadastre o e-mail dela:
 
@@ -44,7 +46,11 @@ insert into public.admins (email) values ('email-da-lynda@exemplo.com');
 
 ## Frete
 
-As regiões ficam na tabela `regioes_entrega` (faixa de CEP, preço em centavos e prazo). Se um CEP cair em mais de uma faixa, vale a mais estreita. Para mudar um preço ou abrir uma região, edite a tabela no Supabase (Table Editor), sem mexer no código.
+O preço vem do Melhor Envio, na conta da Lynda, a cada CEP digitado. O site mostra a opção mais barata de cada transportadora aceita: Loggi, Jadlog e SEDEX.
+
+- **Caixas:** medidas, peso (caixa cheia) e quantos pacotes cabem ficam em `CAIXAS`, em `supabase/functions/_shared/loja.ts`. Pedidos com mais de 11 pacotes vão em mais de uma caixa, e o frete é a soma.
+- **Transportadoras:** a lista fica em `aceita`, em `supabase/functions/_shared/melhorenvio.ts`.
+- **Etiqueta:** a Lynda compra no Melhor Envio depois do pagamento confirmado.
 
 ## Como alterar o essencial
 

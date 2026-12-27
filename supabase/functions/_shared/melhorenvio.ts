@@ -1,13 +1,13 @@
 // Frete pelo Melhor Envio, na conta da Lynda.
 // O CEP de origem vem do endereço cadastrado na conta (token com users-read).
 // CEP_ORIGEM nos segredos, se existir, tem prioridade.
-import { PACOTE, soDigitos } from './loja.ts';
+import { caixasPara, PRECO_CENTAVOS, soDigitos } from './loja.ts';
 
 const BASE = Deno.env.get('MELHOR_ENVIO_BASE') ?? 'https://melhorenvio.com.br/api/v2';
 const TOKEN = Deno.env.get('MELHOR_ENVIO_TOKEN');
-// Ids de serviço separados por vírgula (ex.: "17,1,4"). Vazio: os 3 mais baratos.
-const SERVICOS = (Deno.env.get('MELHOR_ENVIO_SERVICOS') ?? '').split(',').map((s) => Number(s.trim())).filter(Boolean);
-const MAX_OPCOES = 3;
+// Transportadoras que a Lynda usa. Nos Correios, só SEDEX. As outras da conta (J&T etc.) ficam de fora.
+const aceita = (empresa: string, servico: string) =>
+  empresa === 'Loggi' || empresa === 'Jadlog' || (empresa === 'Correios' && servico === 'SEDEX');
 
 export type OpcaoFrete = {
   id: number;
@@ -54,42 +54,56 @@ export async function cepOrigem(): Promise<string> {
   return cep;
 }
 
-// Transforma a resposta do Melhor Envio nas opções que o site mostra.
-export function escolherOpcoes(resposta: any[], servicos = SERVICOS): OpcaoFrete[] {
-  const validas = resposta
-    .filter((o) => !o.error && (o.custom_price ?? o.price))
-    .map((o) => ({
-      id: Number(o.id),
-      empresa: String(o.company?.name ?? ''),
-      servico: String(o.name ?? ''),
-      frete_centavos: Math.round(Number(o.custom_price ?? o.price) * 100),
-      prazo_dias: Number(o.custom_delivery_time ?? o.delivery_time),
-    }))
-    .sort((a, b) => a.frete_centavos - b.frete_centavos || a.prazo_dias - b.prazo_dias);
+// Recebe uma cotação do Melhor Envio por caixa e devolve o que o site mostra: o serviço
+// mais barato de cada transportadora. Com mais de uma caixa, soma os preços e usa o maior prazo.
+export function escolherOpcoes(cotacoes: any[][]): OpcaoFrete[] {
+  const porCaixa = cotacoes.map((resposta) =>
+    resposta
+      .filter((o) => !o.error && (o.custom_price ?? o.price) && aceita(o.company?.name, o.name))
+      .map((o): OpcaoFrete => ({
+        id: Number(o.id),
+        empresa: o.company.name,
+        servico: o.name,
+        frete_centavos: Math.round(Number(o.custom_price ?? o.price) * 100),
+        prazo_dias: Number(o.custom_delivery_time ?? o.delivery_time),
+      }))
+  );
 
-  return servicos.length
-    ? validas.filter((o) => servicos.includes(o.id))
-    : validas.slice(0, MAX_OPCOES);
+  const [primeira = [], ...demais] = porCaixa;
+  const somadas = primeira.flatMap((o) => {
+    const iguais = demais.map((caixa) => caixa.find((x) => x.id === o.id));
+    if (iguais.includes(undefined)) return []; // o serviço precisa levar todas as caixas
+    const todas = [o, ...iguais as OpcaoFrete[]];
+    return [{
+      ...o,
+      frete_centavos: todas.reduce((soma, x) => soma + x.frete_centavos, 0),
+      prazo_dias: Math.max(...todas.map((x) => x.prazo_dias)),
+    }];
+  }).sort((a, b) => a.frete_centavos - b.frete_centavos || a.prazo_dias - b.prazo_dias);
+
+  return somadas.filter((o, i) => somadas.findIndex((x) => x.empresa === o.empresa) === i);
 }
 
 export async function cotar(cepDestino: string, quantidade: number): Promise<OpcaoFrete[]> {
-  const resposta = await chamar('/me/shipment/calculate', {
-    method: 'POST',
-    body: JSON.stringify({
-      from: { postal_code: await cepOrigem() },
-      to: { postal_code: soDigitos(cepDestino) },
-      products: [{
-        id: 'granola-200g',
-        width: PACOTE.largura_cm,
-        height: PACOTE.altura_cm,
-        length: PACOTE.comprimento_cm,
-        weight: PACOTE.peso_kg,
-        insurance_value: PACOTE.valor_reais,
-        quantity: quantidade,
-      }],
-    }),
-  });
-  return escolherOpcoes(Array.isArray(resposta) ? resposta : []);
+  const from = { postal_code: await cepOrigem() };
+  const to = { postal_code: soDigitos(cepDestino) };
+  const cotacoes = await Promise.all(caixasPara(quantidade).map((caixa) =>
+    chamar('/me/shipment/calculate', {
+      method: 'POST',
+      body: JSON.stringify({
+        from,
+        to,
+        package: {
+          height: caixa.altura_cm,
+          width: caixa.largura_cm,
+          length: caixa.comprimento_cm,
+          weight: caixa.peso_kg,
+        },
+        options: { insurance_value: caixa.pacotes * PRECO_CENTAVOS / 100, receipt: false, own_hand: false },
+      }),
+    })
+  ));
+  return escolherOpcoes(cotacoes.map((c) => Array.isArray(c) ? c : []));
 }
 
 // "Loggi" + "Loggi Ponto" vira "Loggi Ponto", e não "Loggi Loggi Ponto".

@@ -1,4 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
+import { caixasPara } from './loja.ts';
 import { escolherOpcoes } from './melhorenvio.ts';
 import { assinaturaValida } from './mercadopago.ts';
 
@@ -9,22 +10,37 @@ const cotacao = [
   { id: 4, name: '.Com', company: { name: 'Jadlog' }, price: '13.16', custom_price: '13.16', custom_delivery_time: 6 },
   { id: 31, name: 'Express', company: { name: 'Loggi' }, price: '9.85', custom_price: '9.85', custom_delivery_time: 2 },
   { id: 32, name: 'Loggi Ponto', company: { name: 'Loggi' }, price: '10.43', custom_price: '10.43', custom_delivery_time: 4 },
+  { id: 40, name: 'Standard', company: { name: 'JeT' }, price: '8.00', custom_price: '8.00', custom_delivery_time: 5 },
 ];
 
-Deno.test('Sem lista de serviços: as 3 opções mais baratas, sem as que deram erro', () => {
-  assertEquals(escolherOpcoes(cotacao, []).map((o) => o.id), [31, 32, 2]);
+Deno.test('A mais barata de cada transportadora, sem J&T e sem as que deram erro', () => {
+  assertEquals(escolherOpcoes([cotacao]).map((o) => o.id), [31, 2, 4]);
 });
 
 Deno.test('Preço em centavos e prazo combinado do Melhor Envio', () => {
-  assertEquals(escolherOpcoes(cotacao, [2])[0], { id: 2, empresa: 'Correios', servico: 'SEDEX', frete_centavos: 1262, prazo_dias: 2 });
+  assertEquals(escolherOpcoes([cotacao])[1], { id: 2, empresa: 'Correios', servico: 'SEDEX', frete_centavos: 1262, prazo_dias: 2 });
 });
 
-Deno.test('Lista de serviços fixa filtra e mantém a ordem por preço', () => {
-  assertEquals(escolherOpcoes(cotacao, [2, 31]).map((o) => o.id), [31, 2]);
+Deno.test('Duas caixas: soma os preços e só oferece quem leva as duas', () => {
+  const segunda = [
+    { ...cotacao[1], custom_price: '10.00', custom_delivery_time: 3 },
+    { ...cotacao[3], error: 'Peso acima do limite.' },
+  ];
+  assertEquals(escolherOpcoes([cotacao, segunda]), [
+    { id: 2, empresa: 'Correios', servico: 'SEDEX', frete_centavos: 2262, prazo_dias: 3 },
+  ]);
 });
 
 Deno.test('Nenhuma transportadora atende: lista vazia', () => {
-  assertEquals(escolherOpcoes([cotacao[0]], []), []);
+  assertEquals(escolherOpcoes([[cotacao[0]]]), []);
+});
+
+Deno.test('Caixas por quantidade', () => {
+  const pesos = (q: number) => caixasPara(q).map((c) => c.peso_kg);
+  assertEquals([1, 3, 4, 5, 6, 11].map(pesos), [[0.8], [0.8], [1.2], [1.2], [2.5], [2.5]]);
+  assertEquals(pesos(12), [2.5, 0.8]);
+  assertEquals(pesos(20), [2.5, 2.5]);
+  assertEquals(caixasPara(20).map((c) => c.pacotes), [11, 9]);
 });
 
 async function assinar(segredo: string, manifesto: string) {
