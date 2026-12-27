@@ -450,6 +450,12 @@ a:hover { color: var(--cranberry); }
 .footer__links { display: flex; flex-wrap: wrap; gap: 20px; font-size: 15px; }
 .footer__links a { color: var(--cream); }
 .footer__copy { margin: 0; font-size: 13px; color: #CBBBA8; }
+.footer__legal { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.5; color: #CBBBA8; }
+
+.politica .display { line-height: 1.15; }
+.politica h2 { margin: 12px 0 -8px; font-family: var(--sans); font-size: 18px; }
+.politica p { margin: 0; line-height: 1.6; }
+.politica a { color: inherit; }
 
 /* Crédito Neon Scripts: placa parafusada, nas cores da Neon (DESIGN.md do repo neon) */
 
