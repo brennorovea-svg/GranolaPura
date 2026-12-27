@@ -144,7 +144,7 @@ form.addEventListener('submit', async (e) => {
   const campos = ['logradouro', 'numero', 'complemento', 'bairro', 'nome', 'email', 'telefone', 'observacoes'];
   const corpo = { quantidade: state.qtd, cep: state.frete.endereco.cep, servico: state.opcao.id };
   campos.forEach((c) => { corpo[c] = $(c).value.trim(); });
-  corpo.site_ref = $('site_ref').value; // campo-isca: pessoa deixa vazio
+  corpo.site_ref = $('site_ref')?.value ?? ''; // campo-isca: pessoa deixa vazio
 
   pagarEl.disabled = true;
   pagarEl.textContent = 'Abrindo o pagamento…';
