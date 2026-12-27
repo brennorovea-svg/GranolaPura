@@ -702,6 +702,18 @@ a:hover { color: var(--cranberry); }
   .selo-pago i { display: none; }
 }
 
+/* QR Code do Pix (pedido.html) */
+.pix { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center; }
+.pix[hidden], .pix img[hidden] { display: none; }
+.pix img { box-sizing: border-box; width: 240px; height: 240px; padding: 10px; background: var(--white); border: 2px solid var(--ink); border-radius: 16px; }
+.pix__copia { display: grid; gap: 12px; min-width: 0; }
+.pix__copia input { box-sizing: border-box; width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ink); background: var(--white); border: 1.5px solid var(--ink); border-radius: 12px; text-overflow: ellipsis; }
+.pix__copia button { border: none; font-family: inherit; cursor: pointer; }
+@media (max-width: 620px) {
+  .pix { grid-template-columns: 1fr; justify-items: center; }
+  .pix__copia { width: 100%; }
+}
+
 .linha[hidden] { display: none; }
 .linha { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .linha li { display: flex; align-items: center; gap: 12px; color: var(--muted); }

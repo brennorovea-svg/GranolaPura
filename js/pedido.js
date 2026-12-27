@@ -25,16 +25,17 @@ let tentativas = 0;
 let ultimo = null; // última resposta boa, para saber quando o status muda
 let espera = null;
 
-// Consulta a cada 5 s no primeiro minuto e a cada 15 s por mais uns 15 minutos.
-const RAPIDAS = 12;
-const MAXIMO = 72;
+// Consulta a cada 5 s nos três primeiros minutos e a cada 15 s por mais uns 15 minutos.
+const RAPIDAS = 36;
+const MAXIMO = 96;
 
 // Selo do topo: girando enquanto espera, carimbado quando o pagamento entra.
 // A comemoração roda uma vez, na hora da confirmação; quem abre o link depois
 // vê só o selo parado.
 function selo(p) {
   const el = $('selo');
-  el.hidden = p.status !== 'aguardando_pagamento' && p.status !== 'pago';
+  // Com o QR Code na tela, o selo só entra quando o pagamento confirma.
+  el.hidden = p.status !== 'pago' && (p.status !== 'aguardando_pagamento' || !!p.pix);
   el.classList.toggle('is-esperando', p.status === 'aguardando_pagamento');
   el.classList.toggle('is-pago', p.status === 'pago');
   if (p.status !== 'pago' || ultimo?.status === 'pago') return;
@@ -50,7 +51,36 @@ function selo(p) {
   if (ultimo || (recente && !visto)) comemorar(el);
 }
 
+const venceu = (p) => !!p.pix && new Date(p.pix.expira_em) < new Date();
+
+// QR Code do Pix, só enquanto o pagamento não entrou.
+function mostrarPix(p) {
+  const el = $('pix');
+  el.hidden = !p.pix || venceu(p);
+  if (el.hidden || $('pix-codigo').value === p.pix.codigo) return;
+  $('pix-codigo').value = p.pix.codigo;
+  $('pix-imagem').hidden = !p.pix.imagem;
+  if (p.pix.imagem) $('pix-imagem').src = `data:image/png;base64,${p.pix.imagem}`;
+  $('pix-validade').textContent = `O código vale até ${data(p.pix.expira_em)}.`;
+}
+
+$('pix-copiar').addEventListener('click', async () => {
+  const campo = $('pix-codigo');
+  let copiou = false;
+  try {
+    await navigator.clipboard.writeText(campo.value);
+    copiou = true;
+  } catch { // navegador que não deixa copiar: seleciona para a pessoa copiar à mão
+    campo.focus();
+    campo.select();
+  }
+  $('pix-copiar').textContent = copiou ? 'Código copiado' : 'Código selecionado, copie';
+  setTimeout(() => { $('pix-copiar').textContent = 'Copiar código Pix'; }, 3000);
+});
+
 function comemorar(el) {
+  // O QR Code some e a página encolhe: volta ao topo para a pessoa ver o selo.
+  window.scrollTo({ top: 0 });
   $('pedido').classList.add('is-comemorando');
   const cores = ['var(--honey)', 'var(--cranberry)', 'var(--kraft)', 'var(--ink)'];
   for (let i = 0; i < 16; i++) {
@@ -67,7 +97,7 @@ function comemorar(el) {
 }
 
 function mostrar(p) {
-  $('titulo').textContent = TITULOS[p.status] || p.status.toUpperCase();
+  $('titulo').textContent = p.pix ? (venceu(p) ? 'PIX VENCIDO' : 'PAGUE COM PIX') : TITULOS[p.status] || p.status.toUpperCase();
 
   const mensagens = {
     aguardando_pagamento: tentativas < RAPIDAS
@@ -78,7 +108,13 @@ function mostrar(p) {
     entregue: 'Pedido entregue. Bom apetite!',
     cancelado: 'Este pedido foi cancelado. Se tiver dúvida, fale com a gente no WhatsApp.',
   };
+  if (p.pix) {
+    mensagens.aguardando_pagamento = venceu(p)
+      ? 'O código deste pedido venceu e nada foi cobrado. Faça um pedido novo para gerar outro Pix.'
+      : `${p.primeiro_nome}, leia o QR Code com o app do seu banco. Assim que o pagamento entrar, esta página confirma sozinha.`;
+  }
   $('mensagem').textContent = mensagens[p.status] || '';
+  mostrarPix(p);
 
   const quando = Object.fromEntries(p.eventos.map((e) => [e.status, e.criado_em]));
   const linha = $('linha');
@@ -128,7 +164,7 @@ async function carregar() {
     mostrar(p);
     selo(p);
     ultimo = p;
-    if (p.status === 'aguardando_pagamento') agendar();
+    if (p.status === 'aguardando_pagamento' && !venceu(p)) agendar();
   } catch (e) {
     // Falha de rede no meio da espera não apaga o pedido da tela.
     if (ultimo) return agendar();

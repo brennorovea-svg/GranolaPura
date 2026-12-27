@@ -135,36 +135,51 @@ $('telefone').addEventListener('input', (e) => {
     : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
 });
 
+// O ?. cobre quem abriu a página antiga, sem estes campos, com este arquivo novo.
+const forma = () => form.elements.forma?.value;
+function rotuloPagar() {
+  pagarEl.textContent = forma() === 'pix' ? 'Pagar com Pix' : 'Ir para o pagamento';
+}
+form.elements.forma?.forEach((r) => r.addEventListener('change', rotuloPagar));
+
+const cpfEl = $('cpf');
+cpfEl?.addEventListener('input', () => {
+  const d = cpfEl.value.replace(/\D/g, '').slice(0, 11);
+  cpfEl.value = d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3})(\d)/, '$1.$2').replace(/(\.\d{3})(\d{1,2})$/, '$1-$2');
+  cpfEl.setCustomValidity(window.LOJA.cpfValido(d) ? '' : 'Confira o CPF.');
+});
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   erroEl.textContent = '';
   if (!state.frete || !state.opcao) { calcularFrete(); return; }
   if (!form.reportValidity()) return;
 
-  const campos = ['logradouro', 'numero', 'complemento', 'bairro', 'nome', 'email', 'telefone', 'observacoes'];
-  const corpo = { quantidade: state.qtd, cep: state.frete.endereco.cep, servico: state.opcao.id };
-  campos.forEach((c) => { corpo[c] = $(c).value.trim(); });
+  const campos = ['logradouro', 'numero', 'complemento', 'bairro', 'nome', 'cpf', 'email', 'telefone', 'observacoes'];
+  const corpo = { quantidade: state.qtd, cep: state.frete.endereco.cep, servico: state.opcao.id, forma: forma() };
+  campos.forEach((c) => { corpo[c] = $(c)?.value.trim(); });
 
   pagarEl.disabled = true;
-  pagarEl.textContent = 'Abrindo o pagamento…';
+  pagarEl.textContent = corpo.forma === 'pix' ? 'Gerando o Pix…' : 'Abrindo o pagamento…';
   try {
-    const { pagamento_url } = await chamar('criar-pedido', {
+    const { codigo, pagamento_url } = await chamar('criar-pedido', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(corpo),
     });
-    window.location.href = pagamento_url;
+    // No Pix não há link: o QR Code aparece na página do pedido.
+    window.location.href = pagamento_url || `pedido.html?c=${codigo}`;
   } catch (err) {
     erroEl.textContent = err.message;
     pagarEl.disabled = false;
-    pagarEl.textContent = 'Ir para o pagamento';
+    rotuloPagar();
   }
 });
 
-// Voltar do Mercado Pago pelo botão do navegador reabre a página como estava.
+// Voltar do pagamento pelo botão do navegador reabre a página como estava.
 window.addEventListener('pageshow', () => {
   pagarEl.disabled = false;
-  pagarEl.textContent = 'Ir para o pagamento';
+  rotuloPagar();
 });
 
 atualizar();

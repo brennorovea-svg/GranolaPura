@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
   <!-- Só as letras da tag da Neon Scripts no rodapé -->
   <link href="https://fonts.googleapis.com/css2?family=Bungee+Inline&family=Space+Mono&text=NEOSCRIPTF%20&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 
@@ -159,8 +159,12 @@
               <label class="field field--full">Bairro
                 <input type="text" id="bairro" name="bairro" autocomplete="address-level3" required>
               </label>
-              <label class="field field--full">Seu nome
+              <label class="field field--full">Nome completo
                 <input type="text" id="nome" name="nome" autocomplete="name" required>
+              </label>
+              <label class="field field--full">CPF
+                <input type="text" id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" aria-describedby="cpf-nota" required>
+                <span class="form__note" id="cpf-nota">A transportadora pede o CPF para fazer a entrega.</span>
               </label>
               <label class="field">E-mail
                 <input type="email" id="email" name="email" autocomplete="email" required>
@@ -172,14 +176,29 @@
                 <input type="text" id="observacoes" name="observacoes" maxlength="300" placeholder="Portaria, melhor horário…">
               </label>
 
+              <div class="field field--full"><span id="forma-rotulo">Forma de pagamento</span>
+                <div class="opcoes-frete" role="radiogroup" aria-labelledby="forma-rotulo">
+                  <label class="opcao-frete">
+                    <input type="radio" name="forma" value="pix" checked>
+                    <span class="opcao-frete__nome">Pix</span>
+                    <span class="opcao-frete__prazo">O QR Code aparece aqui no site</span>
+                  </label>
+                  <label class="opcao-frete">
+                    <input type="radio" name="forma" value="cartao">
+                    <span class="opcao-frete__nome">Cartão</span>
+                    <span class="opcao-frete__prazo">Você paga na página do Mercado Pago</span>
+                  </label>
+                </div>
+              </div>
+
               <dl class="resumo field--full">
                 <div><dt>Produtos</dt><dd id="resumo-produtos">R$ 17,00</dd></div>
                 <div><dt>Entrega</dt><dd id="resumo-frete">–</dd></div>
                 <div class="resumo__total"><dt>Total</dt><dd id="resumo-total">–</dd></div>
               </dl>
 
-              <button type="submit" id="pagar" class="btn btn--dark btn--lg field--full">Ir para o pagamento</button>
-              <p class="field--full form__note">Pagamento seguro pelo Mercado Pago, com Pix ou cartão. A confirmação chega no seu e-mail.</p>
+              <button type="submit" id="pagar" class="btn btn--dark btn--lg field--full">Pagar com Pix</button>
+              <p class="field--full form__note">Pagamento seguro pelo Mercado Pago. A confirmação chega no seu e-mail.</p>
             </fieldset>
 
             <p class="field--full form__erro" id="form-erro" role="alert"></p>
@@ -295,7 +314,7 @@
     </div>
   </footer>
 
-  <script src="js/config.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/config.js?v=2" defer></script>
+  <script src="js/main.js?v=2" defer></script>
 </body>
 </html>
