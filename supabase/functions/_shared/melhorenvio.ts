@@ -117,4 +117,6 @@ export async function cotar(cepDestino: string, quantidade: number): Promise<Opc
 // "Loggi" + "Loggi Ponto" vira "Loggi Ponto", e não "Loggi Loggi Ponto".
 export const textoOpcao = (o: OpcaoFrete) =>
   o.servico.toLowerCase().startsWith(o.empresa.toLowerCase()) ? o.servico : `${o.empresa} ${o.servico}`;
-export const textoPrazo = (o: OpcaoFrete) => `até ${o.prazo_dias} ${o.prazo_dias === 1 ? 'dia útil' : 'dias úteis'}`;
+// Prazo de 2 dias aparece como "2 a 4" para dar folga ao cliente (regra do Brenno).
+export const textoPrazo = (o: OpcaoFrete) =>
+  o.prazo_dias === 2 ? '2 a 4 dias úteis' : `até ${o.prazo_dias} ${o.prazo_dias === 1 ? 'dia útil' : 'dias úteis'}`;
