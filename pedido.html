@@ -20,6 +20,14 @@
 
   <main class="wrap pagina__main">
     <section class="cartao" id="pedido" aria-live="polite">
+      <div class="selo-pago" id="selo" aria-hidden="true" hidden>
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle class="selo-pago__trilho" cx="60" cy="60" r="52"/>
+          <circle class="selo-pago__anel" cx="60" cy="60" r="52" pathLength="1"/>
+          <circle class="selo-pago__fundo" cx="60" cy="60" r="44"/>
+          <path class="selo-pago__check" d="M40 62l14 14 27-31" pathLength="1"/>
+        </svg>
+      </div>
       <p class="serif pagina__kicker">acompanhe o seu pedido</p>
       <h1 class="display" id="titulo">CARREGANDO…</h1>
       <p class="pagina__texto" id="mensagem"></p>

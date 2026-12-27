@@ -22,14 +22,57 @@ const TITULOS = {
 
 const codigo = new URLSearchParams(location.search).get('c') || '';
 let tentativas = 0;
+let ultimo = null; // última resposta boa, para saber quando o status muda
+let espera = null;
+
+// Consulta a cada 5 s no primeiro minuto e a cada 15 s por mais uns 15 minutos.
+const RAPIDAS = 12;
+const MAXIMO = 72;
+
+// Selo do topo: girando enquanto espera, carimbado quando o pagamento entra.
+// A comemoração roda uma vez, na hora da confirmação; quem abre o link depois
+// vê só o selo parado.
+function selo(p) {
+  const el = $('selo');
+  el.hidden = p.status !== 'aguardando_pagamento' && p.status !== 'pago';
+  el.classList.toggle('is-esperando', p.status === 'aguardando_pagamento');
+  el.classList.toggle('is-pago', p.status === 'pago');
+  if (p.status !== 'pago' || ultimo?.status === 'pago') return;
+
+  const evento = p.eventos.find((e) => e.status === 'pago');
+  const recente = evento && Date.now() - new Date(evento.criado_em) < 10 * 60000;
+  const chave = `selo-${p.codigo}`;
+  let visto = false;
+  try {
+    visto = !!sessionStorage.getItem(chave);
+    sessionStorage.setItem(chave, '1');
+  } catch { /* navegador sem armazenamento: só anima de novo */ }
+  if (ultimo || (recente && !visto)) comemorar(el);
+}
+
+function comemorar(el) {
+  $('pedido').classList.add('is-comemorando');
+  const cores = ['var(--honey)', 'var(--cranberry)', 'var(--kraft)', 'var(--ink)'];
+  for (let i = 0; i < 16; i++) {
+    const floco = document.createElement('i');
+    const angulo = (i / 16) * Math.PI * 2 + 0.2;
+    const distancia = 82 + (i % 3) * 22;
+    floco.style.setProperty('--x', `${Math.cos(angulo) * distancia}px`);
+    floco.style.setProperty('--y', `${Math.sin(angulo) * distancia}px`);
+    floco.style.setProperty('--giro', `${i % 2 ? 200 : -160}deg`);
+    floco.style.background = cores[i % cores.length];
+    floco.addEventListener('animationend', () => floco.remove());
+    el.append(floco);
+  }
+}
 
 function mostrar(p) {
   $('titulo').textContent = TITULOS[p.status] || p.status.toUpperCase();
 
   const mensagens = {
-    aguardando_pagamento: tentativas < 12
+    aguardando_pagamento: tentativas < RAPIDAS
       ? 'Estamos esperando a confirmação do Mercado Pago. Se você já pagou, esta página atualiza sozinha.'
-      : 'Ainda não recebemos a confirmação do pagamento. Pix pode levar alguns minutos. Se precisar, fale com a gente no WhatsApp.',
+      : 'Ainda não recebemos a confirmação do pagamento. Pix pode levar alguns minutos, e esta página atualiza sozinha. Se precisar, fale com a gente no WhatsApp.',
     pago: `Obrigado, ${p.primeiro_nome}! A sua granola será produzida na ${p.producao}, e postada na ${p.postagem}. Entrega ${p.prazo}. A confirmação foi para o seu e-mail.`,
     saiu_para_entrega: `${p.primeiro_nome}, o seu pedido está a caminho.`,
     entregue: 'Pedido entregue. Bom apetite!',
@@ -67,7 +110,12 @@ function mostrar(p) {
   $('rodape').innerHTML = `Pedido <strong>${p.codigo}</strong> · <a href="https://wa.me/5511948177429?text=${encodeURIComponent(`Oi! Sobre o pedido ${p.codigo}`)}" target="_blank" rel="noopener">dúvidas no WhatsApp</a>`;
 }
 
+function agendar() {
+  if (tentativas++ < MAXIMO) espera = setTimeout(carregar, tentativas <= RAPIDAS ? 5000 : 15000);
+}
+
 async function carregar() {
+  clearTimeout(espera);
   if (!codigo) {
     $('titulo').textContent = 'PEDIDO NÃO ENCONTRADO';
     $('mensagem').textContent = 'Use o link que chegou no seu e-mail.';
@@ -78,11 +126,20 @@ async function carregar() {
     const p = await r.json();
     if (!r.ok) throw new Error(p.erro);
     mostrar(p);
-    if (p.status === 'aguardando_pagamento' && tentativas++ < 12) setTimeout(carregar, 5000);
+    selo(p);
+    ultimo = p;
+    if (p.status === 'aguardando_pagamento') agendar();
   } catch (e) {
+    // Falha de rede no meio da espera não apaga o pedido da tela.
+    if (ultimo) return agendar();
     $('titulo').textContent = 'PEDIDO NÃO ENCONTRADO';
     $('mensagem').textContent = e.message || 'Confira o link que chegou no seu e-mail.';
   }
 }
+
+// Voltou do aplicativo do banco: consulta na hora, sem esperar o próximo ciclo.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && ultimo?.status === 'aguardando_pagamento') carregar();
+});
 
 carregar();
