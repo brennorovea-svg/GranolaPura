@@ -8,6 +8,27 @@ import { brindes, novoCodigo, PRECO_CENTAVOS, PRODUTO, QTD_MAX, SITE_URL, soDigi
 import { cotar, textoOpcao, textoPrazo } from '../_shared/melhorenvio.ts';
 
 const MP_ACCESS_TOKEN = Deno.env.get('MP_ACCESS_TOKEN');
+// Cloudflare Turnstile. Sem o segredo, a compra segue sem verificação de humano.
+const TURNSTILE_SECRET = Deno.env.get('TURNSTILE_SECRET');
+
+// https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
+async function humanoValido(token: unknown, req: Request) {
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  const corpo = new FormData();
+  corpo.append('secret', TURNSTILE_SECRET!);
+  corpo.append('response', token);
+  const ip = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim();
+  if (ip) corpo.append('remoteip', ip);
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: corpo });
+    const v = await r.json();
+    if (!v.success) console.warn('Turnstile recusou', v['error-codes']);
+    return v.success === true && (!v.action || v.action === 'compra');
+  } catch (e) {
+    console.error('Turnstile fora do ar', e);
+    return false;
+  }
+}
 
 const texto = (v: unknown, max = 120) => String(v ?? '').trim().slice(0, max);
 
@@ -18,6 +39,9 @@ Deno.serve(async (req) => {
 
   const b = await req.json().catch(() => null);
   if (!b) return erro('Pedido inválido.');
+  if (TURNSTILE_SECRET && !(await humanoValido(b.humano, req))) {
+    return erro('Não conseguimos confirmar que você é uma pessoa. Recarregue a página e tente de novo.', 403);
+  }
 
   const quantidade = Number(b.quantidade);
   if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > QTD_MAX) {

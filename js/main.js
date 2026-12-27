@@ -52,6 +52,26 @@ cepEl.addEventListener('input', () => {
   if (d.length === 8 && !state.frete) calcularFrete();
 });
 
+// Verificação de humano (Cloudflare Turnstile). Só liga se houver chave em config.js.
+// Quase sempre é invisível; só pede um clique quando desconfia do visitante.
+let humanoId = null;
+if (window.LOJA.turnstile) {
+  window.aoCarregarTurnstile = () => {
+    humanoId = window.turnstile.render('#humano', {
+      sitekey: window.LOJA.turnstile,
+      language: 'pt-br',
+      appearance: 'interaction-only',
+      action: 'compra',
+    });
+  };
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=aoCarregarTurnstile&render=explicit';
+  s.async = true;
+  document.head.append(s);
+}
+const tokenHumano = () => (humanoId !== null ? window.turnstile.getResponse(humanoId) || '' : '');
+const reiniciarHumano = () => { if (humanoId !== null) window.turnstile.reset(humanoId); };
+
 async function chamar(funcao, opcoes) {
   const r = await fetch(`${FUNCOES}/${funcao}`, opcoes);
   const dados = await r.json().catch(() => ({}));
@@ -144,6 +164,13 @@ form.addEventListener('submit', async (e) => {
   const campos = ['logradouro', 'numero', 'complemento', 'bairro', 'nome', 'email', 'telefone', 'observacoes'];
   const corpo = { quantidade: state.qtd, cep: state.frete.endereco.cep, servico: state.opcao.id };
   campos.forEach((c) => { corpo[c] = $(c).value.trim(); });
+  if (window.LOJA.turnstile) {
+    corpo.humano = tokenHumano();
+    if (!corpo.humano) {
+      erroEl.textContent = 'Aguarde a verificação de segurança (ou marque a caixa acima) e tente de novo.';
+      return;
+    }
+  }
 
   pagarEl.disabled = true;
   pagarEl.textContent = 'Abrindo o pagamento…';
@@ -156,6 +183,7 @@ form.addEventListener('submit', async (e) => {
     window.location.href = pagamento_url;
   } catch (err) {
     erroEl.textContent = err.message;
+    reiniciarHumano(); // cada verificação vale uma vez só
     pagarEl.disabled = false;
     pagarEl.textContent = 'Ir para o pagamento';
   }

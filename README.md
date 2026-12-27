@@ -31,6 +31,7 @@ O público não lê nem grava nenhuma tabela: tudo passa pelas funções, e a RL
 | `CEP_ORIGEM` | Opcional. Padrão: o endereço padrão da conta do Melhor Envio. |
 | `MP_ACCESS_TOKEN` | Access Token do Mercado Pago (de teste, depois o de produção). |
 | `MP_WEBHOOK_SECRET` | Assinatura secreta do webhook (Mercado Pago › Suas integrações › Webhooks). |
+| `TURNSTILE_SECRET` | Opcional. Chave secreta do Cloudflare Turnstile (verificação de humano na compra). Salve só **depois** de pôr a chave do site em `js/config.js` (`turnstile`) e publicar o site; senão toda compra é recusada. |
 | `RESEND_API_KEY` | Envio dos e-mails. Sem ela, os e-mails só vão para o log. |
 | `EMAIL_REMETENTE` | Opcional. Padrão: `Granola Pura <pedidos@granolapura.com.br>`. |
 | `EMAIL_LOJA` | E-mail que recebe o aviso de pedido pago. |
