@@ -39,7 +39,6 @@
 .pedido__rotulo { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .pedido__bloco--destaque .pedido__rotulo { color: var(--ink); }
 .pedido__qtd { font-family: var(--display); font-size: 32px; font-weight: 400; }
-.pedido__endereco { white-space: pre-line; }
 .pedido__valor { font-size: 14px; color: var(--muted); }
 .pedido__copiar { display: flex; flex-wrap: wrap; gap: 8px; }
 .pedido[data-status="entregue"] .pedido__copiar, .pedido[data-status="entregue"] .pedido__bloco--destaque { display: none; }
@@ -78,3 +77,11 @@
 }
 @media (prefers-reduced-motion: reduce) { .aviso { transition: none; } }
 .passo .btn--lg:hover, .confirma .btn:hover { transform: none; }
+.etiqueta { margin: 0; display: grid; gap: 8px; }
+.etiqueta div { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--white); }
+.etiqueta dt { grid-column: 1; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.etiqueta dd { grid-column: 1; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.etiqueta dd.is-falta { color: var(--cranberry); }
+.etiqueta .chip { grid-column: 2; grid-row: 1 / span 2; }
+.chip--mini { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.chip[hidden] { display: none; }

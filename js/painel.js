@@ -72,11 +72,8 @@ function haQuanto(iso) {
 const totalPacotes = (p) => p.quantidade + window.LOJA.brindes(p.quantidade);
 const telefoneBonito = (t) => t.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
 const cepBonito = (c) => String(c).replace(/^(\d{5})(\d{3})$/, '$1-$2');
-const enderecoTexto = (p) => [
-  `${p.logradouro}, ${p.numero}${p.complemento ? ` - ${p.complemento}` : ''}`,
-  `${p.bairro} - ${p.cidade}/${p.uf}`,
-  `CEP ${cepBonito(p.cep)}`,
-].join('\n');
+const cpfBonito = (c) => String(c ?? '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+const enderecoTexto = (p) => `${p.logradouro}, ${p.numero}${p.complemento ? ` - ${p.complemento}` : ''} - ${p.bairro} - ${p.cidade}/${p.uf}`;
 
 let todos = [];
 let filtro = 'pago';
@@ -181,8 +178,15 @@ function cartao(p) {
   campo('frete').innerHTML = '';
   campo('frete').append(Object.assign(document.createElement('strong'), { textContent: p.regiao || 'Frete' }),
     ` · cliente pagou ${brl(p.frete_centavos)}`);
-  campo('endereco').textContent = `${p.nome}\n${enderecoTexto(p)}`;
-  campo('endereco').classList.add('pedido__endereco');
+  // Os 5 dados que o Melhor Envio pede para a etiqueta. CPF vem da coluna pedidos.cpf.
+  const cpf = cpfBonito(p.cpf);
+  campo('e-nome').textContent = p.nome;
+  campo('e-cpf').textContent = cpf || 'não informado (pedir ao cliente)';
+  campo('e-cpf').classList.toggle('is-falta', !cpf);
+  campo('e-cep').textContent = cepBonito(p.cep);
+  campo('e-endereco').textContent = enderecoTexto(p);
+  campo('e-telefone').textContent = telefoneBonito(p.telefone);
+  if (!cpf) el.querySelector('[data-copiar="cpf"]').hidden = true;
 
   const zap = campo('whatsapp');
   zap.textContent = `WhatsApp ${telefoneBonito(p.telefone)}`;
@@ -192,7 +196,11 @@ function cartao(p) {
   campo('observacoes').textContent = p.observacoes ? `Obs. do cliente: ${p.observacoes}` : '';
   campo('valor').textContent = `Total pago ${brl(p.total_centavos)} (granola ${brl(p.total_centavos - p.frete_centavos)} + frete ${brl(p.frete_centavos)})`;
 
-  const textos = { endereco: enderecoTexto(p), cep: p.cep, nome: p.nome, email: p.email };
+  const textos = {
+    nome: p.nome, cpf: String(p.cpf ?? '').replace(/\D/g, ''), cep: p.cep, endereco: enderecoTexto(p),
+    telefone: p.telefone, email: p.email,
+    tudo: [`Nome: ${p.nome}`, `CPF: ${cpf || 'não informado'}`, `CEP: ${cepBonito(p.cep)}`, `Endereço: ${enderecoTexto(p)}`, `Telefone: ${telefoneBonito(p.telefone)}`].join('\n'),
+  };
   el.querySelectorAll('[data-copiar]').forEach((b) => b.addEventListener('click', () => copiar(textos[b.dataset.copiar], b)));
 
   const passo = PASSOS[p.status];

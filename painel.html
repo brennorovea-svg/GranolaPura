@@ -80,11 +80,15 @@
       <div class="pedido__bloco">
         <p class="pedido__rotulo">Etiqueta no Melhor Envio</p>
         <p data-campo="frete"></p>
-        <p data-campo="endereco"></p>
+        <dl class="etiqueta">
+          <div><dt>Nome completo</dt><dd data-campo="e-nome"></dd><button type="button" class="chip chip--mini" data-copiar="nome">Copiar</button></div>
+          <div><dt>CPF</dt><dd data-campo="e-cpf"></dd><button type="button" class="chip chip--mini" data-copiar="cpf">Copiar</button></div>
+          <div><dt>CEP</dt><dd data-campo="e-cep"></dd><button type="button" class="chip chip--mini" data-copiar="cep">Copiar</button></div>
+          <div><dt>Endereço completo</dt><dd data-campo="e-endereco"></dd><button type="button" class="chip chip--mini" data-copiar="endereco">Copiar</button></div>
+          <div><dt>Telefone</dt><dd data-campo="e-telefone"></dd><button type="button" class="chip chip--mini" data-copiar="telefone">Copiar</button></div>
+        </dl>
         <div class="pedido__copiar">
-          <button type="button" class="chip" data-copiar="endereco">Copiar endereço</button>
-          <button type="button" class="chip" data-copiar="cep">Copiar CEP</button>
-          <button type="button" class="chip" data-copiar="nome">Copiar nome</button>
+          <button type="button" class="chip" data-copiar="tudo">Copiar os 5 dados</button>
         </div>
       </div>
 
