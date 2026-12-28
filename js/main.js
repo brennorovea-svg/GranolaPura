@@ -185,53 +185,62 @@ window.addEventListener('pageshow', () => {
 
 atualizar();
 
-// Camadas do pacote: montam de baixo para cima, ficam um tempo e saem de cima
-// para baixo, em loop enquanto a seção estiver na tela.
-const MONTA_E_SEGURA = 5000;  // 12 camadas caindo (~3,1 s) + pausa montado
-const DESMONTA = 3000;        // 12 camadas sumindo (~2,6 s) + pausa vazio
+// Filme do pacote: toca sozinho e em loop enquanto a seção estiver na tela, e a
+// lista destaca o ingrediente que está caindo. Os tempos são os do vídeo.
+const FILME = { comeca: 2.3, passo: 0.62, segura: 0.3 };
 
-function cicloDeCamadas(el) {
-  let timer = null;
-  const montar = () => {
-    el.classList.add('is-built');
-    timer = setTimeout(desmontar, MONTA_E_SEGURA);
+function filmeDoPacote(el) {
+  const video = el.querySelector('video');
+  const botao = el.querySelector('.filme__botao');
+  const itens = [...el.querySelectorAll('li')].reverse(); // cai de baixo para cima
+  const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let naTela = false;
+  let pausado = calmo; // quem pede menos movimento vê o pacote pronto e escolhe tocar
+  let quadro = 0;
+
+  const marcar = () => {
+    const i = Math.floor((video.currentTime - FILME.comeca - FILME.segura) / FILME.passo);
+    itens.forEach((li, n) => li.classList.toggle('is-caindo', n === i));
+    quadro = video.paused ? 0 : requestAnimationFrame(marcar);
   };
-  const desmontar = () => {
-    el.classList.remove('is-built');
-    timer = setTimeout(montar, DESMONTA);
+  const mostrarBotao = () => {
+    botao.classList.toggle('is-parado', video.paused);
+    botao.setAttribute('aria-label', video.paused ? 'Tocar vídeo' : 'Pausar vídeo');
   };
-  return {
-    iniciar() { if (!timer) montar(); },
-    parar() { clearTimeout(timer); timer = null; el.classList.remove('is-built'); },
+  const atualizar = () => {
+    if (naTela && !pausado) video.play().catch(mostrarBotao); // ex.: modo de pouca energia
+    else video.pause();
   };
+
+  video.addEventListener('play', () => { mostrarBotao(); if (!quadro) quadro = requestAnimationFrame(marcar); });
+  video.addEventListener('pause', mostrarBotao);
+  botao.addEventListener('click', () => { pausado = !video.paused; naTela = true; atualizar(); });
+  botao.hidden = false;
+  mostrarBotao();
+
+  return (visivel) => { naTela = visivel; atualizar(); };
 }
 
-const camadas = document.querySelector('[data-layers]');
-const ciclo = camadas ? cicloDeCamadas(camadas) : null;
+const filme = document.querySelector('[data-filme]');
+const tocarFilme = filme ? filmeDoPacote(filme) : null;
 
-// Entradas no scroll: blocos com .reveal aparecem uma vez; as camadas
-// recomeçam do zero sempre que a seção volta à tela.
-const alvos = document.querySelectorAll('[data-layers], .reveal');
+// Entradas no scroll: blocos com .reveal aparecem uma vez; o filme só toca na tela.
+const alvos = document.querySelectorAll('[data-filme], .reveal');
 
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver((entradas) => {
     entradas.forEach((entrada) => {
-      const ehCamadas = entrada.target === camadas;
-      if (entrada.isIntersecting) {
-        if (ehCamadas) ciclo.iniciar();
-        else {
-          entrada.target.classList.add('is-visible');
-          observer.unobserve(entrada.target);
-        }
-      } else if (ehCamadas) {
-        ciclo.parar();
+      if (entrada.target === filme) tocarFilme(entrada.isIntersecting);
+      else if (entrada.isIntersecting) {
+        entrada.target.classList.add('is-visible');
+        observer.unobserve(entrada.target);
       }
     });
   }, { threshold: 0.3 });
   alvos.forEach((el) => observer.observe(el));
 } else {
   alvos.forEach((el) => el.classList.add('is-visible'));
-  if (ciclo) ciclo.iniciar();
+  if (filme) tocarFilme(true);
 }
 
 document.getElementById('ano').textContent = new Date().getFullYear();

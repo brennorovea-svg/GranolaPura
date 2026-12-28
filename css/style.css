@@ -177,7 +177,7 @@ a:hover { color: var(--cranberry); }
 @keyframes float-b { 0%, 100% { transform: rotate(5deg) translateY(0); } 50% { transform: rotate(7deg) translateY(10px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Recipe: layers */
+/* Recipe: filme do pacote + lista */
 
 .recipe { background: var(--cream); }
 
@@ -191,90 +191,66 @@ a:hover { color: var(--cranberry); }
 
 .recipe__text { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 
-.layers { flex: 0 1 auto; display: flex; gap: 28px; align-items: flex-end; margin: 0 auto; }
+.filme { flex: 0 1 auto; display: flex; gap: clamp(8px, 1.6vw, 24px); align-items: center; margin: 0 auto; }
 
-.pouch {
-  position: relative;
-  width: 300px;
-  height: 520px;
-  border: 3px solid var(--ink);
-  border-radius: 26px 26px 38px 38px;
-  padding: 64px 16px 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 3px;
-  background: var(--kraft-light);
+.filme__tela { position: relative; width: clamp(320px, 31vw, 440px); flex: none; }
+
+/* O vídeo tem fundo branco: multiplicado pelo creme da seção, o fundo some e as
+   cores do pacote ficam certas. A máscara suaviza o corte do que cai de cima. */
+.filme__video {
+  mix-blend-mode: multiply;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  -webkit-mask: linear-gradient(transparent, #000 7%, #000 97%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(transparent, #000 7%, #000 97%, transparent), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
 }
 
-.pouch::before {
-  content: "";
+.filme__botao {
   position: absolute;
-  top: 22px;
-  left: 16px;
-  right: 16px;
-  height: 3px;
-  background: var(--ink);
-  border-radius: 2px;
+  left: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--kraft-light);
+  cursor: pointer;
 }
-
-.layer {
-  flex: var(--h) 1 0;
-  border-radius: 8px;
-  background: var(--c);
-  opacity: 0;
-  transform: translateY(-380px);
-  /* Saída: some de cima para baixo (a camada do topo, --i 11, primeiro) e só
-     depois volta para cima, invisível, pronta para cair de novo. */
-  transition: opacity .35s ease calc((11 - var(--i)) * .2s),
-              transform 0s linear calc((11 - var(--i)) * .2s + .35s);
+.filme__botao:hover { background: var(--honey); }
+.filme__botao::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 16px;
+  margin: auto;
+  background: linear-gradient(90deg, var(--ink) 5px, transparent 5px 9px, var(--ink) 9px);
 }
+.filme__botao.is-parado::before { background: var(--ink); clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
 
-.layer--last { border-radius: 8px 8px 20px 20px; }
-
-.labels {
+.filme__lista {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
   font-family: var(--display);
-  font-size: 16px;
-  letter-spacing: .06em;
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.1;
+  letter-spacing: .03em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.labels li { opacity: 0; transform: translateX(-10px); }
-
-.layers.is-built .layer {
-  opacity: 1;
-  transform: translateY(0);
-  /* Entrada: cai de baixo para cima (a camada do fundo, --i 0, primeiro). */
-  transition: opacity .2s ease calc(var(--i) * .22s),
-              transform .7s cubic-bezier(.3, 1.4, .5, 1) calc(var(--i) * .22s);
+/* A lista fica sempre inteira na tela; só muda de cor o ingrediente que está caindo. */
+.filme__lista li {
+  padding: .42em 0;
+  transform-origin: 0 50%;
+  transition: color .2s ease, transform .35s cubic-bezier(.3, 1.4, .5, 1);
 }
-
-.labels li {
-  transition: opacity .35s ease calc((11 - var(--i)) * .2s),
-              transform .35s ease calc((11 - var(--i)) * .2s);
-}
-
-.layers.is-built .labels li {
-  opacity: 1;
-  transform: translateX(0);
-  transition: opacity .5s ease-out calc(var(--i) * .22s + .15s),
-              transform .5s ease-out calc(var(--i) * .22s + .15s);
-}
-
-/* Pacote dá um leve balanço quando a última camada assenta. */
-.layers.is-built .pouch { animation: settle .6s ease-in-out 2.9s; }
-
-@keyframes settle {
-  0%, 100% { transform: rotate(0); }
-  35% { transform: rotate(-1.5deg); }
-  70% { transform: rotate(1deg); }
-}
+.filme__lista li.is-caindo { color: var(--cranberry); transform: scale(1.16); }
 
 /* Order */
 
@@ -643,9 +619,12 @@ a:hover { color: var(--cranberry); }
   .pola--2 { position: relative; top: 24px; right: auto; width: 42%; }
   .badge { top: -56px; right: -8px; width: 84px; height: 84px; }
 
-  .pouch { width: 180px; height: 400px; }
-  .layers { gap: 18px; }
-  .labels { font-size: 14px; gap: 8px; }
+  .filme { gap: 6px; margin-inline: -10px; }
+  .filme__tela { width: min(62vw, 340px); margin-left: -4vw; }
+  .filme__botao { left: 50%; bottom: -36px; margin-left: -22px; }
+  .filme__lista { font-size: clamp(14px, 4.1vw, 18px); letter-spacing: .01em; }
+  .filme__lista li { padding: .38em 0; }
+  .filme__lista li.is-caindo { transform: scale(1.08); }
 
   .gal { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: var(--gutter); }
   .gal__item { flex: 0 0 72%; scroll-snap-align: center; }
@@ -768,7 +747,7 @@ a:hover { color: var(--cranberry); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .layer, .labels li, .reveal { opacity: 1; transform: none; }
+  .reveal { opacity: 1; transform: none; }
   .hero__title { clip-path: none; }
 }
 
