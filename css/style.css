@@ -203,19 +203,12 @@ a:hover { color: var(--cranberry); }
 
 .recipe { background: var(--cream); }
 
-.recipe__inner {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 56px;
-  align-items: center;
-  justify-content: space-between;
-}
+.filme { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 36vw, 440px); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.filme__texto { container-type: inline-size; }
+.filme__texto ol { margin: 0; padding: 0; list-style: none; }
+.filme__texto li { transition: color .2s ease; }
 
-.recipe__text { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
-
-.filme { flex: 0 1 auto; display: flex; gap: clamp(8px, 1.6vw, 24px); align-items: center; margin: 0 auto; }
-
-.filme__tela { position: relative; width: clamp(320px, 31vw, 440px); flex: none; }
+.filme__tela { position: relative; }
 
 /* O vídeo tem fundo branco: multiplicado pelo creme da seção, o fundo some e as
    cores do pacote ficam certas. A máscara suaviza o corte do que cai de cima. */
@@ -254,29 +247,30 @@ a:hover { color: var(--cranberry); }
 }
 .filme__botao.is-parado::before { background: var(--ink); clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
 
-.filme__lista { margin: 0; padding: 0; list-style: none; }
-
-/* A lista fica sempre inteira na tela; só muda de cor o ingrediente que está caindo. */
-.filme__lista li {
-  padding: 7px 0;
-  transform-origin: 0 50%;
-  transition: color .2s ease, transform .35s cubic-bezier(.3, 1.4, .5, 1);
+/* Número grande e pontilhado, como na impressão do pacote. */
+.rotulo__topo {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 0 0 10px;
+  padding-bottom: 16px;
+  border-bottom: 3px solid;
+  font: 400 clamp(24px, 6cqw, 38px)/1 var(--display);
 }
-.filme__lista b {
-  display: block;
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: clamp(18px, 1.5vw, 21px);
-  line-height: 1.15;
-  letter-spacing: .03em;
+.rotulo__topo b { font-weight: 400; font-size: clamp(84px, 23cqw, 146px); line-height: .86; }
+.rotulo__topo span { margin-left: auto; max-width: 11em; font: 16px/1.35 var(--sans); text-align: right; }
+.rotulo__lista li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 0;
+  font: 400 clamp(19px, 4cqw, 25px)/1.2 var(--display);
+  letter-spacing: .02em;
   text-transform: uppercase;
-  white-space: nowrap;
 }
-.filme__lista span { display: block; font-size: 16px; line-height: 1.3; color: var(--muted); transition: color .2s ease; }
-.filme__lista li.is-caindo { color: var(--cranberry); transform: scale(1.1); }
-.filme__lista li.is-caindo span { color: inherit; }
-
-.recipe__resumo { font-size: 20px; line-height: 1.5; }
+.rotulo__lista li::before { content: ""; order: 1; flex: 1; min-width: 16px; border-bottom: 3px dotted; }
+.rotulo__lista span { order: 2; font: italic 400 clamp(19px, 3.8cqw, 23px)/1 var(--serif); letter-spacing: 0; text-transform: none; }
+.rotulo__lista li.is-caindo { color: var(--cranberry); }
 
 /* Order */
 
@@ -645,13 +639,11 @@ a:hover { color: var(--cranberry); }
   .pola--2 { position: relative; top: 24px; right: auto; width: 42%; }
   .badge { top: -56px; right: -8px; width: 84px; height: 84px; }
 
-  .filme { gap: 6px; margin-inline: -10px; }
-  .filme__tela { width: min(62vw, 340px); margin-left: -4vw; }
-  .filme__botao { left: 50%; bottom: -36px; margin-left: -22px; }
-  .filme__lista li { padding: 5px 0; }
-  .filme__lista b { font-size: clamp(15px, 4.1vw, 18px); letter-spacing: .01em; }
-  .filme__lista span { font-size: clamp(13px, 3.6vw, 15px); line-height: 1.25; }
-  .filme__lista li.is-caindo { transform: scale(1.05); }
+  .filme { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .filme__tela { order: -1; width: min(58vw, 260px); margin-inline: auto; }
+  .filme__botao { left: auto; right: -52px; bottom: 12px; }
+  .rotulo__topo { padding-bottom: 10px; margin-bottom: 6px; }
+  .rotulo__lista li { padding: 2px 0; }
 
   .gal { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: var(--gutter); }
   .gal__item { flex: 0 0 72%; scroll-snap-align: center; }
